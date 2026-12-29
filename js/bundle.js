@@ -1138,6 +1138,21 @@ class Renderer {
     ctx.font = 'bold 10px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(exitUnlocked ? 'EXIT OPEN' : 'EXIT DOOR', 0, 29);
+
+    // Side torch sconces for clear landmark visibility
+    const flicker = 0.8 + Math.sin(this.time * 12) * 0.2;
+    for (const tx of [-24, 24]) {
+      ctx.fillStyle = exitUnlocked
+        ? `rgba(52, 211, 153, ${0.35 * flicker})`
+        : `rgba(251, 191, 36, ${0.32 * flicker})`;
+      ctx.beginPath();
+      ctx.arc(tx, -12, 8 * flicker, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = exitUnlocked ? '#6ee7b7' : '#fde047';
+      ctx.beginPath();
+      ctx.arc(tx, -12, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
 
     // 4. Objective (Glowing Forest Relic Diamond)
@@ -1353,21 +1368,30 @@ class Renderer {
     }
     ctx.globalAlpha = 1;
 
-    // 9. Overhead Trees (rendered above ground/characters for canopy depth)
-    for (const t of map.trees) {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+    // 9. Overhead Trees (rendered above ground/characters for canopy depth with gentle wind sway)
+    for (let i = 0; i < map.trees.length; i++) {
+      const t = map.trees[i];
+      const swayX = Math.sin(this.time * 1.1 + i * 1.7) * 1.8;
+      const swayY = Math.cos(this.time * 0.9 + i * 1.3) * 1.1;
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
       ctx.beginPath();
-      ctx.arc(t.x + 6, t.y + 8, t.r, 0, Math.PI * 2);
+      ctx.arc(t.x + 7, t.y + 9, t.r, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = biome.canopyDark;
       ctx.beginPath();
-      ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+      ctx.arc(t.x + swayX, t.y + swayY, t.r, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = biome.canopyLight;
       ctx.beginPath();
-      ctx.arc(t.x - 5, t.y - 5, t.r * 0.64, 0, Math.PI * 2);
+      ctx.arc(t.x - 5 + swayX * 1.2, t.y - 5 + swayY * 1.2, t.r * 0.64, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.beginPath();
+      ctx.arc(t.x - 10 + swayX * 1.4, t.y - 10 + swayY * 1.4, t.r * 0.3, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1379,10 +1403,24 @@ class Renderer {
       ctx.fillStyle = biome.firefly;
       ctx.globalAlpha = Math.max(0.05, alpha);
       ctx.beginPath();
-      ctx.arc(fx, fy, 2, 0, Math.PI * 2);
+      ctx.arc(fx, fy, 2.2, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
+
+    // 11. Subtle Atmospheric Vignette
+    const vig = ctx.createRadialGradient(
+      CONFIG.CANVAS_WIDTH * 0.5,
+      CONFIG.CANVAS_HEIGHT * 0.5,
+      260,
+      CONFIG.CANVAS_WIDTH * 0.5,
+      CONFIG.CANVAS_HEIGHT * 0.5,
+      620
+    );
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vig.addColorStop(1, 'rgba(3, 8, 5, 0.42)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
   }
 
   drawHumanGuard(ctx, g, levelId, idx) {

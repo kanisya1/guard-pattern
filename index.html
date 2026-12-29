@@ -3,38 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shadow Protocol — Stealth Game</title>
+  <title>Shadow Protocol — Stealth Infiltration Game</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <!-- Main Menu & Sub-screens Overlay -->
   <div id="menu-overlay">
     <div id="main-menu" class="menu-panel">
+      <div class="brand-badge">🌿 Tactical Stealth Edition</div>
       <h1 class="game-title">SHADOW PROTOCOL</h1>
-      <p class="game-subtitle">Forest Stealth Infiltration</p>
-      <div class="menu-buttons">
-        <button id="btn-play" class="menu-btn primary">Play</button>
-        <button id="btn-dashboard" class="menu-btn">Dashboard</button>
-        <button id="btn-levels" class="menu-btn">Level Selection</button>
-        <button id="btn-daily" class="menu-btn">Daily Rewards</button>
-        <button id="btn-shop" class="menu-btn">Character Shop</button>
-        <button id="btn-instructions" class="menu-btn">Instructions</button>
-        <button id="btn-settings" class="menu-btn">Settings</button>
-        <button id="btn-credits" class="menu-btn">Credits</button>
+      <p class="game-subtitle">Outsmart guards, unlock hidden relics, and escape undetected across 5 distinct biomes.</p>
+      <div class="main-menu-grid">
+        <button id="btn-play" class="menu-btn primary">▶ Play Mission</button>
+        <button id="btn-dashboard" class="menu-btn">📊 Dashboard</button>
+        <button id="btn-levels" class="menu-btn">🗺️ Levels</button>
+        <button id="btn-daily" class="menu-btn">🎁 Daily Rewards</button>
+        <button id="btn-shop" class="menu-btn">🛍️ Character Shop</button>
+        <button id="btn-instructions" class="menu-btn">📖 Instructions</button>
+        <button id="btn-settings" class="menu-btn">⚙️ Settings</button>
+        <button id="btn-credits" class="menu-btn">⭐ Credits</button>
       </div>
     </div>
 
     <!-- Player Dashboard -->
     <div id="dashboard-screen" class="menu-panel wide-panel hidden">
+      <div class="brand-badge">Command Center</div>
       <h2>Player Dashboard</h2>
       <div class="dash-stats">
         <div class="dash-card">
-          <span class="dash-label">Progress</span>
+          <span class="dash-label">Campaign Progress</span>
           <strong id="dash-progress">0 / 5 Levels</strong>
           <div class="dash-bar-bg"><div id="dash-progress-bar"></div></div>
         </div>
         <div class="dash-card">
-          <span class="dash-label">Total Coins</span>
+          <span class="dash-label">Coin Balance</span>
           <strong id="dash-coins">0</strong>
         </div>
         <div class="dash-card">
@@ -42,7 +44,7 @@
           <strong id="dash-unlocked">1 / 5</strong>
         </div>
         <div class="dash-card">
-          <span class="dash-label">Daily Rewards</span>
+          <span class="dash-label">Daily Streak</span>
           <strong id="dash-daily">0 / 7 Claimed</strong>
         </div>
       </div>
@@ -51,41 +53,46 @@
         <p><strong>Levels Status:</strong> <span id="dash-levels-list"></span></p>
       </div>
       <div class="dash-actions">
-        <button id="dash-btn-daily" class="menu-btn">Open Daily Rewards</button>
-        <button id="dash-btn-shop" class="menu-btn">Open Shop</button>
-        <button id="dash-btn-levels" class="menu-btn primary">Select Level</button>
+        <button id="dash-btn-daily" class="menu-btn">🎁 Daily Rewards</button>
+        <button id="dash-btn-shop" class="menu-btn">🛍️ Open Shop</button>
+        <button id="dash-btn-levels" class="menu-btn primary">🗺️ Select Level</button>
       </div>
-      <button class="menu-btn back-btn" data-target="main-menu">Back</button>
+      <button class="menu-btn back-btn" data-target="main-menu">← Back to Main Menu</button>
     </div>
 
     <!-- Level Selection -->
     <div id="levels-screen" class="menu-panel hidden">
+      <div class="brand-badge">5 Unique Biomes</div>
       <h2>Level Selection</h2>
+      <p class="game-subtitle">Complete each mission to unlock the next zone.</p>
       <div class="level-list">
-        <button class="menu-btn level-btn" data-level="1">1. Forest Training (Intro)</button>
-        <button class="menu-btn level-btn" data-level="2">2. River Crossing (Medium)</button>
-        <button class="menu-btn level-btn" data-level="3">3. Lost Treasure (Medium)</button>
-        <button class="menu-btn level-btn" data-level="4">4. Locked Outpost (Medium)</button>
-        <button class="menu-btn level-btn" data-level="5">5. Final Stealth Mission (Expert)</button>
+        <button class="menu-btn level-btn" data-level="1">1. Forest Training (Intro · Sunlit Meadow)</button>
+        <button class="menu-btn level-btn" data-level="2">2. River Crossing (Medium · Misty Riverbank)</button>
+        <button class="menu-btn level-btn" data-level="3">3. Lost Treasure (Medium · Golden Autumn)</button>
+        <button class="menu-btn level-btn" data-level="4">4. Locked Outpost (Medium · Twilight Outpost)</button>
+        <button class="menu-btn level-btn" data-level="5">5. Final Stealth Mission (Expert · Moonlit Sanctum)</button>
       </div>
-      <button class="menu-btn back-btn" data-target="main-menu">Back</button>
+      <button class="menu-btn back-btn" data-target="main-menu">← Back to Main Menu</button>
     </div>
 
     <!-- Instructions -->
     <div id="instructions-screen" class="menu-panel hidden">
-      <h2>Instructions</h2>
+      <div class="brand-badge">Field Manual</div>
+      <h2>How to Play</h2>
       <div class="info-box">
-        <p><strong>Objective:</strong> Collect the glowing Forest Relic and return to the Moonlit Extraction Portal.</p>
-        <p><strong>WASD / Arrow Keys:</strong> Move Kael through the forest.</p>
-        <p><strong>Shift (Hold):</strong> Sprint faster, but creates noise.</p>
-        <p><strong>E:</strong> Throw a decoy to lure guards away.</p>
-        <p><strong>Esc:</strong> Return to Main Menu.</p>
+        <p><strong>Objective:</strong> Collect the glowing Forest Relic (plus required keys, switches, and treasures) and escape through the Exit Door.</p>
+        <p><strong>Move:</strong> <code>WASD</code> / <code>Arrow Keys</code> or on-screen D-pad.</p>
+        <p><strong>Sprint:</strong> Hold <code>Shift</code> to move faster (makes noise).</p>
+        <p><strong>Crouch / Hide:</strong> Hold <code>C</code> or <code>Ctrl</code> inside bushes or trees to stay invisible.</p>
+        <p><strong>Decoy &amp; Gadgets:</strong> <code>E</code> Decoy · <code>1</code> Cloak · <code>2</code> Speed Boost · <code>3</code> Radar.</p>
+        <p><strong>Pause / Restart:</strong> <code>P</code> or <code>Esc</code> to Pause · <code>R</code> to Restart.</p>
       </div>
-      <button class="menu-btn back-btn" data-target="main-menu">Back</button>
+      <button class="menu-btn back-btn" data-target="main-menu">← Back to Main Menu</button>
     </div>
 
     <!-- Settings -->
     <div id="settings-screen" class="menu-panel hidden">
+      <div class="brand-badge">Preferences</div>
       <h2>Settings</h2>
       <div class="settings-list">
         <label class="setting-item">
@@ -99,58 +106,64 @@
         <label class="setting-item">
           <span>Guard Speed</span>
           <select id="setting-difficulty">
-            <option value="0.8">Relaxed</option>
-            <option value="1" selected>Normal</option>
-            <option value="1.3">Challenging</option>
+            <option value="0.8">Relaxed (0.8×)</option>
+            <option value="1" selected>Normal (1.0×)</option>
+            <option value="1.3">Challenging (1.3×)</option>
           </select>
         </label>
-        <button id="btn-reset-save" class="menu-btn">Reset Saved Progress</button>
+        <button id="btn-reset-save" class="menu-btn danger-outline">🗑️ Reset Saved Progress</button>
       </div>
-      <button class="menu-btn back-btn" data-target="main-menu">Back</button>
+      <button class="menu-btn back-btn" data-target="main-menu">← Back to Main Menu</button>
     </div>
 
     <!-- Credits -->
     <div id="credits-screen" class="menu-panel hidden">
+      <div class="brand-badge">About</div>
       <h2>Credits</h2>
       <div class="info-box">
         <p><strong>Game Title:</strong> Shadow Protocol</p>
         <p><strong>Concept &amp; Design:</strong> Guard Pattern Studio</p>
-        <p><strong>Engine:</strong> HTML5 Canvas &amp; Vanilla ES Modules</p>
+        <p><strong>Engine:</strong> HTML5 Canvas, CSS3 &amp; Web Audio API</p>
+        <p><strong>Edition:</strong> Forest Stealth Infiltration</p>
       </div>
-      <button class="menu-btn back-btn" data-target="main-menu">Back</button>
+      <button class="menu-btn back-btn" data-target="main-menu">← Back to Main Menu</button>
     </div>
 
     <!-- Daily Rewards -->
     <div id="daily-screen" class="menu-panel wide-panel hidden">
+      <div class="brand-badge">Bonus Calendar</div>
       <h2>7-Day Daily Rewards</h2>
       <p id="daily-status" class="game-subtitle">Claim your daily bonus!</p>
       <div id="daily-grid" class="daily-grid"></div>
-      <button class="menu-btn back-btn" data-target="main-menu">Back</button>
+      <button class="menu-btn back-btn" data-target="main-menu">← Back to Main Menu</button>
     </div>
 
     <!-- Character Shop -->
     <div id="shop-screen" class="menu-panel wide-panel hidden">
+      <div class="brand-badge">Customization</div>
       <h2>Character Shop</h2>
-      <p class="game-subtitle">Your Coins: <strong id="shop-coins">0</strong></p>
+      <p class="game-subtitle">Your Balance: <strong id="shop-coins">0</strong> Coins</p>
       <div id="shop-grid" class="shop-grid"></div>
-      <button class="menu-btn back-btn" data-target="main-menu">Back</button>
+      <button class="menu-btn back-btn" data-target="main-menu">← Back to Main Menu</button>
     </div>
   </div>
 
   <div id="game-container" class="hidden">
     <header id="hud">
-      <div class="hud-item">Lives: <span id="lives-display">❤️❤️❤️</span></div>
-      <div class="hud-item">Coins: <span id="coin-count">0</span></div>
-      <div class="hud-item">Time: <span id="timer-display">01:30</span></div>
-      <div class="hud-item">Objective: <span id="objective-status">Infiltrate &amp; Collect Data Core</span></div>
+      <div class="hud-item">Lives <span id="lives-display">❤️❤️❤️</span></div>
+      <div class="hud-item">🪙 <span id="coin-count">0</span></div>
+      <div class="hud-item">⏱ <span id="timer-display">01:30</span></div>
+      <div class="hud-item hud-objective">🎯 <span id="objective-status">Infiltrate &amp; Collect Relic</span></div>
       <div class="hud-item">
-        Status: <span id="alert-status">UNDETECTED</span>
+        <span id="alert-status">UNDETECTED</span>
         <div id="alert-meter-bg"><div id="alert-meter-fill"></div></div>
       </div>
-      <div class="hud-item">Decoys: <span id="decoy-count">3</span></div>
-      <button id="btn-pause-ingame" class="hud-btn">Pause (P)</button>
-      <button id="btn-restart-ingame" class="hud-btn">Restart (R)</button>
-      <button id="btn-menu-ingame" class="hud-btn">Menu</button>
+      <div class="hud-item">🔔 <span id="decoy-count">3</span></div>
+      <div class="hud-actions">
+        <button id="btn-pause-ingame" class="hud-btn">⏸ Pause</button>
+        <button id="btn-restart-ingame" class="hud-btn">↻ Restart</button>
+        <button id="btn-menu-ingame" class="hud-btn">☰ Menu</button>
+      </div>
     </header>
 
     <!-- Pause / Game Over / Mission Complete Overlay -->
@@ -159,10 +172,10 @@
         <h2 id="status-title">PAUSED</h2>
         <p id="status-message" class="game-subtitle"></p>
         <div class="menu-buttons">
-          <button id="btn-status-resume" class="menu-btn primary">Resume</button>
-          <button id="btn-status-next" class="menu-btn primary hidden">Next Level</button>
-          <button id="btn-status-restart" class="menu-btn">Restart Level</button>
-          <button id="btn-status-menu" class="menu-btn">Main Menu</button>
+          <button id="btn-status-resume" class="menu-btn primary">▶ Resume</button>
+          <button id="btn-status-next" class="menu-btn primary hidden">Next Level →</button>
+          <button id="btn-status-restart" class="menu-btn">↻ Restart Level</button>
+          <button id="btn-status-menu" class="menu-btn">☰ Main Menu</button>
         </div>
       </div>
     </div>
@@ -182,7 +195,7 @@
       <div class="touch-actions">
         <button class="touch-btn action" data-key="ShiftLeft">Sprint</button>
         <button class="touch-btn action" data-key="KeyC">Crouch</button>
-        <button class="touch-btn action" id="touch-decoy">Decoy</button>
+        <button class="touch-btn action" id="touch-decoy">🔔 Decoy</button>
         <button class="touch-btn action" id="btn-gadget-invis">Cloak [1] (<span id="count-invis">2</span>)</button>
         <button class="touch-btn action" id="btn-gadget-boost">Boost [2] (<span id="count-boost">2</span>)</button>
         <button class="touch-btn action" id="btn-gadget-radar">Radar [3] (<span id="count-radar">2</span>)</button>
@@ -192,8 +205,11 @@
     <footer id="controls-hint">
       <span><strong>WASD / Arrows:</strong> Move</span>
       <span><strong>Shift:</strong> Sprint</span>
-      <span><strong>C / Ctrl:</strong> Crouch / Hide in Bush</span>
-      <span><strong>E:</strong> Throw Decoy</span>
+      <span><strong>C / Ctrl:</strong> Crouch / Hide</span>
+      <span><strong>E:</strong> Decoy</span>
+      <span><strong>1 / 2 / 3:</strong> Gadgets</span>
+      <span><strong>P / Esc:</strong> Pause</span>
+      <span><strong>R:</strong> Restart</span>
     </footer>
   </div>
 
