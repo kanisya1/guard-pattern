@@ -167,4 +167,73 @@ export class Renderer {
       ctx.fill();
     }
   }
+
+  drawPlayer(ctx, player) {
+    const isCrouch = player.state === PLAYER_STATE.CROUCH || player.state === PLAYER_STATE.HIDE;
+    const isHide = player.state === PLAYER_STATE.HIDE;
+    const swing =
+      player.state === PLAYER_STATE.RUN
+        ? Math.sin(player.animTime) * 6
+        : player.state === PLAYER_STATE.WALK
+        ? Math.sin(player.animTime) * 4
+        : player.state === PLAYER_STATE.CROUCH
+        ? Math.sin(player.animTime) * 2
+        : 0;
+    const breathe = player.state === PLAYER_STATE.IDLE ? Math.sin(player.animTime) * 0.8 : 0;
+    const scale = isCrouch ? 0.82 : 1;
+
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    if (isHide) ctx.globalAlpha = 0.45;
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.beginPath();
+    ctx.arc(2, 3, player.radius * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.rotate(player.angle);
+    ctx.scale(scale, scale);
+
+    // Feet / Legs
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(swing, -6, 3.5, 0, Math.PI * 2);
+    ctx.arc(-swing, 6, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Arms / Hands
+    ctx.fillStyle = '#f1c27d';
+    ctx.beginPath();
+    ctx.arc(-swing * 0.8 + 2, -10, 3.2, 0, Math.PI * 2);
+    ctx.arc(swing * 0.8 + 2, 10, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Shoulders / Cloak
+    ctx.fillStyle = CONFIG.COLORS.PLAYER_CLOAK;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 8 + breathe * 0.3, 11 + breathe * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Human Head / Hood
+    ctx.fillStyle = CONFIG.COLORS.PLAYER;
+    ctx.beginPath();
+    ctx.arc(2, 0, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Face / Visor direction
+    ctx.fillStyle = '#f1c27d';
+    ctx.beginPath();
+    ctx.arc(6, 0, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    if (isHide) {
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = 'bold 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('HIDDEN', player.x, player.y - 18);
+    }
+  }
 }
