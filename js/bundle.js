@@ -475,9 +475,11 @@ class Guard {
 const LEVELS = {
   1: {
     name: 'Forest Training',
-    spawn: { x: 80, y: 520 },
+    entryStyle: 'trailhead',
+    exitStyle: 'oak',
+    spawn: { x: 85, y: 520 },
     objective: { x: 845, y: 125 },
-    extraction: { x: 780, y: 500 },
+    extraction: { x: 785, y: 495 },
     rivers: [{ x: 440, y: 0, w: 65, h: 600 }],
     bridges: [{ x: 430, y: 270, w: 85, h: 60 }],
     walls: [
@@ -511,7 +513,9 @@ const LEVELS = {
   },
   2: {
     name: 'River Crossing',
-    spawn: { x: 80, y: 520 },
+    entryStyle: 'dock',
+    exitStyle: 'iron',
+    spawn: { x: 415, y: 515 },
     objective: { x: 860, y: 100 },
     extraction: { x: 890, y: 520 },
     rivers: [{ x: 0, y: 280, w: 960, h: 60 }],
@@ -556,9 +560,11 @@ const LEVELS = {
   },
   3: {
     name: 'Lost Treasure',
-    spawn: { x: 70, y: 300 },
+    entryStyle: 'tunnel',
+    exitStyle: 'vault',
+    spawn: { x: 95, y: 195 },
     objective: { x: 880, y: 300 },
-    extraction: { x: 870, y: 440 },
+    extraction: { x: 865, y: 435 },
     rivers: [
       { x: 280, y: 0, w: 55, h: 600 },
       { x: 620, y: 0, w: 55, h: 600 },
@@ -617,7 +623,9 @@ const LEVELS = {
   },
   4: {
     name: 'Locked Outpost',
-    spawn: { x: 80, y: 520 },
+    entryStyle: 'breach',
+    exitStyle: 'bunker',
+    spawn: { x: 530, y: 520 },
     objective: { x: 860, y: 90 },
     extraction: { x: 880, y: 295 },
     rivers: [{ x: 0, y: 360, w: 960, h: 55 }],
@@ -666,9 +674,11 @@ const LEVELS = {
   },
   5: {
     name: 'Final Stealth Mission',
-    spawn: { x: 80, y: 300 },
+    entryStyle: 'rift',
+    exitStyle: 'portal',
+    spawn: { x: 85, y: 420 },
     objective: { x: 870, y: 300 },
-    extraction: { x: 875, y: 440 },
+    extraction: { x: 840, y: 445 },
     rivers: [
       { x: 240, y: 0, w: 50, h: 600 },
       { x: 480, y: 0, w: 50, h: 600 },
@@ -738,6 +748,8 @@ class GameMap {
     const data = LEVELS[levelId] || LEVELS[1];
     this.levelId = Number(levelId) || 1;
     this.levelName = data.name;
+    this.entryStyle = data.entryStyle || 'trailhead';
+    this.exitStyle = data.exitStyle || 'oak';
     this.timeLimit = { 1: 90, 2: 120, 3: 150, 4: 160, 5: 180 }[levelId] || 120;
     this.spawn = { ...data.spawn };
     this.rivers = data.rivers;
@@ -945,7 +957,7 @@ class Renderer {
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
 
-    // Layered grass patches
+    // Layered grass patches & subtle wildflowers
     ctx.fillStyle = biome.grass;
     for (const patch of map.grassPatches) {
       ctx.beginPath();
@@ -954,6 +966,16 @@ class Renderer {
       ctx.beginPath();
       ctx.arc(patch.x + patch.r * 0.55, patch.y - patch.r * 0.2, patch.r * 0.65, 0, Math.PI * 2);
       ctx.fill();
+
+      // Tiny scenic wildflowers
+      ctx.fillStyle = biome.firefly;
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.arc(patch.x - 10, patch.y + 8, 2, 0, Math.PI * 2);
+      ctx.arc(patch.x + 16, patch.y - 6, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = biome.grass;
     }
 
     // 2. Dirt Pathways with stone border & pebbles
@@ -1092,95 +1114,13 @@ class Renderer {
       }
     }
 
-    // 2e. Distinct Entry Point Marker (ENTRY pad & arrow)
-    ctx.save();
-    ctx.translate(map.spawn.x, map.spawn.y);
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
-    ctx.beginPath();
-    ctx.arc(0, 0, 23, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([5, 4]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 23, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#38bdf8';
-    ctx.beginPath();
-    ctx.moveTo(10, 0);
-    ctx.lineTo(2, -5);
-    ctx.lineTo(2, 5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#bae6fd';
-    ctx.font = 'bold 9px Segoe UI, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('ENTRY', 0, 33);
-    ctx.restore();
+    // 2e. Unique Entry Point Design per level
+    this.drawEntryPoint(ctx, map);
 
-    // 3. Visible & Functional Exit Door
+    // 3. Unique Visible & Functional Exit Door per level
     const allTreasuresDone = map.collectibles.every((c) => c.collected);
     const exitUnlocked = player.hasObjective && allTreasuresDone;
-    const pulse = 1 + Math.sin(this.time * 3.5) * 0.08;
-
-    ctx.save();
-    ctx.translate(map.extraction.x, map.extraction.y);
-
-    // Portal ground glow
-    ctx.fillStyle = exitUnlocked ? 'rgba(52, 211, 153, 0.30)' : 'rgba(245, 158, 11, 0.16)';
-    ctx.beginPath();
-    ctx.arc(0, 0, map.extraction.radius * 1.15 * pulse, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Stone doorway arch frame
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(-20, -24, 40, 42);
-    ctx.strokeStyle = exitUnlocked ? '#34d399' : '#f59e0b';
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(-20, -24, 40, 42);
-
-    // Door panels (open glowing interior when unlocked, closed wooden door when locked)
-    if (exitUnlocked) {
-      ctx.fillStyle = '#065f46';
-      ctx.fillRect(-15, -19, 30, 34);
-      ctx.fillStyle = '#34d399';
-      ctx.fillRect(-8, -14, 16, 26);
-    } else {
-      ctx.fillStyle = '#78350f';
-      ctx.fillRect(-15, -19, 30, 34);
-      ctx.strokeStyle = '#92400e';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(-14, -18, 13, 32);
-      ctx.strokeRect(1, -18, 13, 32);
-      // Lock emblem
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.arc(0, -1, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Clear floating label
-    ctx.fillStyle = exitUnlocked ? '#a7f3d0' : '#fde68a';
-    ctx.font = 'bold 10px Segoe UI, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(exitUnlocked ? 'EXIT OPEN' : 'EXIT DOOR', 0, 29);
-
-    // Side torch sconces for clear landmark visibility
-    const flicker = 0.8 + Math.sin(this.time * 12) * 0.2;
-    for (const tx of [-24, 24]) {
-      ctx.fillStyle = exitUnlocked
-        ? `rgba(52, 211, 153, ${0.35 * flicker})`
-        : `rgba(251, 191, 36, ${0.32 * flicker})`;
-      ctx.beginPath();
-      ctx.arc(tx, -12, 8 * flicker, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = exitUnlocked ? '#6ee7b7' : '#fde047';
-      ctx.beginPath();
-      ctx.arc(tx, -12, 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
+    this.drawExitDoor(ctx, map, exitUnlocked);
 
     // 4. Objective (Glowing Forest Relic Diamond)
     if (!map.objective.collected) {
@@ -1448,6 +1388,159 @@ class Renderer {
     vig.addColorStop(1, 'rgba(3, 8, 5, 0.42)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+  }
+
+  drawEntryPoint(ctx, map) {
+    const styles = {
+      trailhead: { fill: 'rgba(134, 239, 172, 0.16)', stroke: '#4ade80', label: 'TRAILHEAD', post: '#784c27' },
+      dock: { fill: 'rgba(56, 189, 248, 0.16)', stroke: '#38bdf8', label: 'RIVER DOCK', post: '#92623a' },
+      tunnel: { fill: 'rgba(251, 191, 36, 0.16)', stroke: '#fbbf24', label: 'TUNNEL ENTRY', post: '#57534e' },
+      breach: { fill: 'rgba(96, 165, 250, 0.16)', stroke: '#60a5fa', label: 'BREACH POINT', post: '#475569' },
+      rift: { fill: 'rgba(192, 132, 252, 0.18)', stroke: '#c084fc', label: 'SANCTUM RIFT', post: '#581c87' },
+    };
+    const st = styles[map.entryStyle] || styles.trailhead;
+
+    ctx.save();
+    ctx.translate(map.spawn.x, map.spawn.y);
+
+    // Base pad glow
+    ctx.fillStyle = st.fill;
+    ctx.beginPath();
+    ctx.arc(0, 0, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Unique structural silhouette
+    if (map.entryStyle === 'dock') {
+      ctx.fillStyle = st.post;
+      ctx.fillRect(-18, -12, 36, 24);
+      ctx.strokeStyle = '#3f2814';
+      ctx.lineWidth = 1.5;
+      for (let x = -12; x <= 12; x += 8) ctx.strokeRect(x - 3, -12, 6, 24);
+    } else if (map.entryStyle === 'tunnel') {
+      ctx.fillStyle = '#292524';
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, Math.PI, 0);
+      ctx.lineTo(18, 12);
+      ctx.lineTo(-18, 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = st.stroke;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (map.entryStyle === 'breach') {
+      ctx.strokeStyle = st.stroke;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(-18, -18, 36, 36);
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(-13, -13, 26, 26);
+      ctx.setLineDash([]);
+    } else if (map.entryStyle === 'rift') {
+      ctx.strokeStyle = st.stroke;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 20 + Math.sin(this.time * 3) * 2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      // Trailhead wooden posts
+      ctx.fillStyle = st.post;
+      ctx.fillRect(-18, -16, 6, 32);
+      ctx.fillRect(12, -16, 6, 32);
+      ctx.fillRect(-18, -16, 36, 5);
+    }
+
+    ctx.fillStyle = st.stroke;
+    ctx.font = 'bold 9px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(st.label, 0, 34);
+    ctx.restore();
+  }
+
+  drawExitDoor(ctx, map, exitUnlocked) {
+    const styles = {
+      oak: { frame: '#4a3219', door: '#78350f', accent: '#4ade80', label: 'OAK EXIT' },
+      iron: { frame: '#1e293b', door: '#334155', accent: '#38bdf8', label: 'IRON GATE' },
+      vault: { frame: '#78350f', door: '#b45309', accent: '#facc15', label: 'VAULT EXIT' },
+      bunker: { frame: '#0f172a', door: '#475569', accent: '#60a5fa', label: 'BUNKER EXIT' },
+      portal: { frame: '#3b0764', door: '#581c87', accent: '#c084fc', label: 'FINAL PORTAL' },
+    };
+    const st = styles[map.exitStyle] || styles.oak;
+    const pulse = 1 + Math.sin(this.time * 3.5) * 0.08;
+    const activeCol = exitUnlocked ? '#34d399' : st.accent;
+
+    ctx.save();
+    ctx.translate(map.extraction.x, map.extraction.y);
+
+    // Glow halo
+    ctx.fillStyle = exitUnlocked ? 'rgba(52, 211, 153, 0.34)' : 'rgba(245, 158, 11, 0.16)';
+    ctx.beginPath();
+    ctx.arc(0, 0, map.extraction.radius * 1.18 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (map.exitStyle === 'portal') {
+      // Ornate circular ancient portal
+      ctx.fillStyle = st.frame;
+      ctx.beginPath();
+      ctx.arc(0, -2, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = activeCol;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = exitUnlocked ? '#10b981' : '#2e1065';
+      ctx.beginPath();
+      ctx.arc(0, -2, 15 * (exitUnlocked ? pulse : 1), 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Frame
+      ctx.fillStyle = st.frame;
+      ctx.fillRect(-20, -24, 40, 42);
+      ctx.strokeStyle = activeCol;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(-20, -24, 40, 42);
+
+      if (exitUnlocked) {
+        ctx.fillStyle = '#065f46';
+        ctx.fillRect(-15, -19, 30, 34);
+        ctx.fillStyle = '#34d399';
+        ctx.fillRect(-8, -14, 16, 26);
+      } else {
+        ctx.fillStyle = st.door;
+        ctx.fillRect(-15, -19, 30, 34);
+        ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-14, -18, 13, 32);
+        ctx.strokeRect(1, -18, 13, 32);
+        // Lock emblem
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(0, -1, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Side torch sconces
+    const flicker = 0.8 + Math.sin(this.time * 12) * 0.2;
+    for (const tx of [-25, 25]) {
+      ctx.fillStyle = exitUnlocked
+        ? `rgba(52, 211, 153, ${0.38 * flicker})`
+        : `rgba(251, 191, 36, ${0.32 * flicker})`;
+      ctx.beginPath();
+      ctx.arc(tx, -10, 7.5 * flicker, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = exitUnlocked ? '#6ee7b7' : '#fde047';
+      ctx.beginPath();
+      ctx.arc(tx, -10, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = exitUnlocked ? '#a7f3d0' : '#fde68a';
+    ctx.font = 'bold 9.5px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(exitUnlocked ? `${st.label} OPEN` : st.label, 0, 31);
+    ctx.restore();
   }
 
   drawHumanGuard(ctx, g, levelId, idx) {

@@ -3,9 +3,11 @@ import { CONFIG } from './config.js';
 const LEVELS = {
   1: {
     name: 'Forest Training',
-    spawn: { x: 80, y: 520 },
+    entryStyle: 'trailhead',
+    exitStyle: 'oak',
+    spawn: { x: 85, y: 520 },
     objective: { x: 845, y: 125 },
-    extraction: { x: 780, y: 500 },
+    extraction: { x: 785, y: 495 },
     rivers: [{ x: 440, y: 0, w: 65, h: 600 }],
     bridges: [{ x: 430, y: 270, w: 85, h: 60 }],
     walls: [
@@ -39,7 +41,9 @@ const LEVELS = {
   },
   2: {
     name: 'River Crossing',
-    spawn: { x: 80, y: 520 },
+    entryStyle: 'dock',
+    exitStyle: 'iron',
+    spawn: { x: 415, y: 515 },
     objective: { x: 860, y: 100 },
     extraction: { x: 890, y: 520 },
     rivers: [{ x: 0, y: 280, w: 960, h: 60 }],
@@ -84,9 +88,11 @@ const LEVELS = {
   },
   3: {
     name: 'Lost Treasure',
-    spawn: { x: 70, y: 300 },
+    entryStyle: 'tunnel',
+    exitStyle: 'vault',
+    spawn: { x: 95, y: 195 },
     objective: { x: 880, y: 300 },
-    extraction: { x: 870, y: 440 },
+    extraction: { x: 865, y: 435 },
     rivers: [
       { x: 280, y: 0, w: 55, h: 600 },
       { x: 620, y: 0, w: 55, h: 600 },
@@ -145,7 +151,9 @@ const LEVELS = {
   },
   4: {
     name: 'Locked Outpost',
-    spawn: { x: 80, y: 520 },
+    entryStyle: 'breach',
+    exitStyle: 'bunker',
+    spawn: { x: 530, y: 520 },
     objective: { x: 860, y: 90 },
     extraction: { x: 880, y: 295 },
     rivers: [{ x: 0, y: 360, w: 960, h: 55 }],
@@ -194,9 +202,11 @@ const LEVELS = {
   },
   5: {
     name: 'Final Stealth Mission',
-    spawn: { x: 80, y: 300 },
+    entryStyle: 'rift',
+    exitStyle: 'portal',
+    spawn: { x: 85, y: 420 },
     objective: { x: 870, y: 300 },
-    extraction: { x: 875, y: 440 },
+    extraction: { x: 840, y: 445 },
     rivers: [
       { x: 240, y: 0, w: 50, h: 600 },
       { x: 480, y: 0, w: 50, h: 600 },
@@ -266,6 +276,8 @@ export class GameMap {
     const data = LEVELS[levelId] || LEVELS[1];
     this.levelId = Number(levelId) || 1;
     this.levelName = data.name;
+    this.entryStyle = data.entryStyle || 'trailhead';
+    this.exitStyle = data.exitStyle || 'oak';
     this.timeLimit = { 1: 90, 2: 120, 3: 150, 4: 160, 5: 180 }[levelId] || 120;
     this.spawn = { ...data.spawn };
     this.rivers = data.rivers;
