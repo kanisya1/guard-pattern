@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shadow Protocol — Stealth Game</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <header id="hud">
+      <div class="hud-item">Objective: <span id="objective-status">Infiltrate &amp; Collect Data Core</span></div>
+      <div class="hud-item">Status: <span id="alert-status">UNDETECTED</span></div>
+      <div class="hud-item">Decoys: <span id="decoy-count">3</span></div>
+    </header>
+
+    <canvas id="game-canvas" width="960" height="600"></canvas>
+
+    <footer id="controls-hint">
+      <span><strong>WASD / Arrows:</strong> Move</span>
+      <span><strong>Shift:</strong> Sprint (Noisy)</span>
+      <span><strong>E:</strong> Throw Decoy</span>
+      <span><strong>R:</strong> Restart</span>
+    </footer>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
