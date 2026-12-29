@@ -14,6 +14,12 @@ export const CONFIG = {
   COLORS: {
     BACKGROUND: '#162619',
     GRASS_PATCH: '#1e3522',
+    RIVER: '#1d4ed8',
+    RIVER_SHORE: '#1e3a5f',
+    BRIDGE: '#784c27',
+    BRIDGE_PLANK: '#5c381b',
+    ROCK: '#4b5563',
+    ROCK_HIGHLIGHT: '#6b7280',
     PATHWAY: '#5c4b37',
     PATHWAY_BORDER: '#463828',
     WALL: '#3b4248',

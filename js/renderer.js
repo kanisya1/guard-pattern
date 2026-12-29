@@ -32,6 +32,41 @@ export class Renderer {
       ctx.fillRect(p.x, p.y, p.w, p.h);
     }
 
+    // 2b. Rivers & Bridges
+    for (const rv of map.rivers) {
+      ctx.fillStyle = CONFIG.COLORS.RIVER_SHORE;
+      ctx.fillRect(rv.x - 4, rv.y - 4, rv.w + 8, rv.h + 8);
+      ctx.fillStyle = CONFIG.COLORS.RIVER;
+      ctx.fillRect(rv.x, rv.y, rv.w, rv.h);
+
+      // Subtle animated water ripples
+      ctx.strokeStyle = 'rgba(147, 197, 253, 0.25)';
+      ctx.lineWidth = 2;
+      const offset = (this.time * 25) % 40;
+      for (let i = 0; i < Math.max(rv.w, rv.h); i += 40) {
+        ctx.beginPath();
+        if (rv.w > rv.h) {
+          ctx.moveTo(rv.x + i + offset, rv.y + rv.h * 0.35);
+          ctx.lineTo(rv.x + i + offset + 16, rv.y + rv.h * 0.35);
+        } else {
+          ctx.moveTo(rv.x + rv.w * 0.35, rv.y + i + offset);
+          ctx.lineTo(rv.x + rv.w * 0.35, rv.y + i + offset + 16);
+        }
+        ctx.stroke();
+      }
+    }
+
+    for (const b of map.bridges) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.fillRect(b.x + 3, b.y + 4, b.w, b.h);
+      ctx.fillStyle = CONFIG.COLORS.BRIDGE;
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.fillStyle = CONFIG.COLORS.BRIDGE_PLANK;
+      for (let px = b.x + 6; px < b.x + b.w - 4; px += 12) {
+        ctx.fillRect(px, b.y + 2, 3, b.h - 4);
+      }
+    }
+
     // 3. Extraction Zone (Moonlit Portal)
     const pulse = 1 + Math.sin(this.time * 3) * 0.08;
     ctx.strokeStyle = CONFIG.COLORS.EXTRACTION;
@@ -74,6 +109,24 @@ export class Renderer {
         ctx.fillRect(w.x, w.y, w.w, 12);
         ctx.fillRect(w.x, w.y + w.h - 14, w.w * 0.6, 14);
       }
+    }
+
+    // 5b. Rocks
+    for (const rock of map.rocks) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.beginPath();
+      ctx.arc(rock.x + 4, rock.y + 5, rock.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = CONFIG.COLORS.ROCK;
+      ctx.beginPath();
+      ctx.arc(rock.x, rock.y, rock.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = CONFIG.COLORS.ROCK_HIGHLIGHT;
+      ctx.beginPath();
+      ctx.arc(rock.x - rock.r * 0.25, rock.y - rock.r * 0.25, rock.r * 0.45, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // 6. Bushes

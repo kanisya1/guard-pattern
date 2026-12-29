@@ -24,35 +24,9 @@ function showPanel(panelId) {
 
 function startGame(level = 1) {
   currentLevel = level;
-  map = new GameMap();
-  player = new Player(80, 520);
-  guards = [
-    new Guard([
-      { x: 320, y: 120 },
-      { x: 320, y: 460 },
-    ]),
-    new Guard([
-      { x: 560, y: 420 },
-      { x: 820, y: 420 },
-    ]),
-  ];
-
-  if (level >= 2) {
-    guards.push(
-      new Guard([
-        { x: 520, y: 110 },
-        { x: 660, y: 110 },
-      ])
-    );
-  }
-  if (level >= 3) {
-    guards.push(
-      new Guard([
-        { x: 780, y: 180 },
-        { x: 780, y: 340 },
-      ])
-    );
-  }
+  map = new GameMap(level);
+  player = new Player(map.spawn.x, map.spawn.y);
+  guards = map.guardWaypoints.map((wp) => new Guard(wp));
 
   menuOverlay.classList.add('hidden');
   gameContainer.classList.remove('hidden');
