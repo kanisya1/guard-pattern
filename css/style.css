@@ -12,6 +12,8 @@ body {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
+  padding: 8px;
+  overflow-x: hidden;
 }
 
 .hidden {
@@ -32,8 +34,10 @@ body {
   background-color: #151f18;
   border: 2px solid #2d5a27;
   border-radius: 12px;
-  padding: 32px 40px;
-  width: 420px;
+  padding: 28px 32px;
+  width: min(420px, 94vw);
+  max-height: 92vh;
+  overflow-y: auto;
   text-align: center;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
 }
@@ -272,16 +276,20 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  width: 100%;
+  max-width: 960px;
 }
 
 #hud {
-  width: 960px;
+  width: 100%;
+  max-width: 960px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
+  gap: 8px 12px;
+  padding: 8px 12px;
   background-color: #151b26;
   border: 1px solid #263042;
   border-radius: 6px;
@@ -321,23 +329,34 @@ body {
   border: 2px solid #263042;
   border-radius: 6px;
   display: block;
+  width: 100%;
+  max-width: 960px;
+  height: auto;
+  aspect-ratio: 960 / 600;
+  touch-action: none;
 }
 
 #controls-hint {
-  width: 960px;
+  width: 100%;
+  max-width: 960px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 24px;
-  font-size: 13px;
+  gap: 8px 20px;
+  font-size: 12px;
   color: #94a3b8;
+  text-align: center;
 }
 
 #touch-controls {
-  width: 960px;
+  width: 100%;
+  max-width: 960px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 12px;
+  gap: 10px;
+  padding: 6px 8px;
   user-select: none;
 }
 
@@ -355,7 +374,9 @@ body {
 
 .touch-actions {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
 .touch-btn {
@@ -365,7 +386,7 @@ body {
   color: #e2e8f0;
   border: 1px solid #35523b;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   touch-action: none;
@@ -373,11 +394,58 @@ body {
 
 .touch-btn.action {
   width: auto;
-  padding: 0 14px;
+  padding: 0 12px;
 }
 
 .touch-btn:active,
 .touch-btn.active {
   background-color: #10b981;
   color: #062016;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 768px) {
+  .daily-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .shop-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .dash-actions {
+    flex-direction: column;
+  }
+  #hud {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .menu-panel {
+    padding: 20px 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .game-title {
+    font-size: 24px;
+  }
+  .daily-card.special {
+    grid-column: span 2;
+  }
+  #controls-hint {
+    display: none;
+  }
+  #touch-controls {
+    justify-content: center;
+  }
+  .touch-actions {
+    justify-content: center;
+  }
+  .touch-btn {
+    width: 48px;
+    height: 48px;
+    font-size: 12px;
+  }
+  .touch-btn.action {
+    height: 40px;
+    padding: 0 10px;
+  }
 }
