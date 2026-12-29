@@ -15,7 +15,24 @@ const alertStatusEl = document.getElementById('alert-status');
 const alertMeterFillEl = document.getElementById('alert-meter-fill');
 const decoyCountEl = document.getElementById('decoy-count');
 const livesDisplayEl = document.getElementById('lives-display');
+const coinCountEl = document.getElementById('coin-count');
 const timerDisplayEl = document.getElementById('timer-display');
+
+// Persistent coin balance & claimed reward IDs (prevents duplicate rewards)
+let totalCoins = Number(localStorage.getItem('shadowProtocolCoins') || 0);
+const claimedRewards = new Set(JSON.parse(localStorage.getItem('shadowProtocolClaimedRewards') || '[]'));
+
+function awardCoinsOnce(rewardId, amount) {
+  if (claimedRewards.has(rewardId)) return false;
+  claimedRewards.add(rewardId);
+  totalCoins += amount;
+  localStorage.setItem('shadowProtocolCoins', String(totalCoins));
+  localStorage.setItem('shadowProtocolClaimedRewards', JSON.stringify([...claimedRewards]));
+  coinCountEl.textContent = totalCoins;
+  return true;
+}
+
+coinCountEl.textContent = totalCoins;
 const statusOverlay = document.getElementById('status-overlay');
 const statusTitleEl = document.getElementById('status-title');
 const statusMessageEl = document.getElementById('status-message');
@@ -280,19 +297,33 @@ function gameLoop(now) {
       if (d.alpha <= 0) decoys.splice(i, 1);
     }
 
+    // Coin collection (awarded once per coin ID)
+    for (const coin of map.coins) {
+      if (!coin.collected && Math.hypot(player.x - coin.x, player.y - coin.y) < player.radius + coin.radius) {
+        coin.collected = true;
+        awardCoinsOnce(coin.id, coin.value);
+      }
+    }
+
     // Key & Locked Door interaction
-    for (const k of map.keys) {
+    for (let i = 0; i < map.keys.length; i++) {
+      const k = map.keys[i];
       if (!k.collected && Math.hypot(player.x - k.x, player.y - k.y) < player.radius + k.radius) {
         k.collected = true;
         map.doors.forEach((d) => (d.open = true));
-        objectiveStatusEl.textContent = 'Outpost Key Found! Doors Unlocked';
+        const earned = awardCoinsOnce(`L${currentLevel}-key-${i}`, 25);
+        objectiveStatusEl.textContent = earned
+          ? 'Outpost Key Found (+25 coins)! Doors Unlocked'
+          : 'Outpost Key Found! Doors Unlocked';
       }
     }
 
     // Switch & Gate interaction (all switches must be activated)
-    for (const sw of map.switches) {
+    for (let i = 0; i < map.switches.length; i++) {
+      const sw = map.switches[i];
       if (!sw.activated && Math.hypot(player.x - sw.x, player.y - sw.y) < player.radius + sw.radius) {
         sw.activated = true;
+        awardCoinsOnce(`L${currentLevel}-switch-${i}`, 20);
         const allActivated = map.switches.every((s) => s.activated);
         if (allActivated) {
           map.gates.forEach((g) => (g.open = true));
@@ -305,11 +336,13 @@ function gameLoop(now) {
     }
 
     // Treasure Collectibles
-    for (const c of map.collectibles) {
+    for (let i = 0; i < map.collectibles.length; i++) {
+      const c = map.collectibles[i];
       if (!c.collected && Math.hypot(player.x - c.x, player.y - c.y) < player.radius + c.radius) {
         c.collected = true;
+        const earned = awardCoinsOnce(`L${currentLevel}-treasure-${i}`, 40);
         const collectedCount = map.collectibles.filter((item) => item.collected).length;
-        objectiveStatusEl.textContent = `Treasure Found (${collectedCount}/${map.collectibles.length})`;
+        objectiveStatusEl.textContent = `Treasure Found (${collectedCount}/${map.collectibles.length})${earned ? ' +40 coins' : ''}`;
       }
     }
 
@@ -320,9 +353,10 @@ function gameLoop(now) {
     ) {
       map.objective.collected = true;
       player.hasObjective = true;
+      const earned = awardCoinsOnce(`L${currentLevel}-relic`, 50);
       const allTreasures = map.collectibles.every((c) => c.collected);
       objectiveStatusEl.textContent = allTreasures
-        ? 'Relic & Treasures Collected! Reach Extraction Portal'
+        ? `Relic Collected${earned ? ' (+50 coins)' : ''}! Reach Extraction Portal`
         : 'Relic Collected! Find remaining Treasures';
     }
 
@@ -333,8 +367,12 @@ function gameLoop(now) {
       allTreasures &&
       Math.hypot(player.x - map.extraction.x, player.y - map.extraction.y) < player.radius + map.extraction.radius
     ) {
+      const earned = awardCoinsOnce(`L${currentLevel}-complete`, 100);
       objectiveStatusEl.textContent = 'MISSION COMPLETE!';
-      showStatusOverlay('victory', `Cleared ${map.levelName} with ${formatTime(timeRemaining)} left!`);
+      showStatusOverlay(
+        'victory',
+        `Cleared ${map.levelName} (${formatTime(timeRemaining)} left). ${earned ? '+100 bonus coins!' : 'Level bonus already claimed.'}`
+      );
     }
 
     renderer.render(map, player, guards, decoys);

@@ -145,6 +145,24 @@ export class Renderer {
       }
     }
 
+    // 4c. Coins
+    const coinScaleX = Math.max(0.35, Math.abs(Math.cos(this.time * 4)));
+    for (const coin of map.coins) {
+      if (!coin.collected) {
+        ctx.save();
+        ctx.translate(coin.x, coin.y);
+        ctx.scale(coinScaleX, 1);
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(0, 0, coin.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ca8a04';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     // 5. Obstacles (Mossy Ruins & Fallen Logs)
     for (const w of map.walls) {
       // Drop shadow

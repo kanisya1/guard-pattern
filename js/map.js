@@ -274,6 +274,19 @@ export class GameMap {
     this.collectibles = (data.collectibles || []).map((c) => ({ ...c }));
     this.keys = (data.keys || []).map((k) => ({ ...k }));
     this.doors = (data.doors || []).map((d) => ({ ...d }));
+    this.coins = (data.coins || []).map((coin) => ({ ...coin }));
+
+    // Generate default coin trail if a level doesn't specify custom coins
+    if (this.coins.length === 0) {
+      this.coins = this.pathways.slice(0, 4).map((p, idx) => ({
+        id: `L${levelId}-coin-${idx}`,
+        x: Math.round(p.x + p.w / 2),
+        y: Math.round(p.y + p.h / 2),
+        radius: 8,
+        value: 10,
+        collected: false,
+      }));
+    }
     this.walls = data.walls;
     this.rocks = data.rocks;
     this.pathways = data.pathways;
