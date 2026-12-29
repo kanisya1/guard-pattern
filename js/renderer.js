@@ -263,19 +263,53 @@ export class Renderer {
       }
     }
 
-    // 3. Extraction Zone (Moonlit Portal)
-    const pulse = 1 + Math.sin(this.time * 3) * 0.08;
-    ctx.strokeStyle = CONFIG.COLORS.EXTRACTION;
-    ctx.lineWidth = 3;
+    // 3. Visible & Functional Exit Door
+    const allTreasuresDone = map.collectibles.every((c) => c.collected);
+    const exitUnlocked = player.hasObjective && allTreasuresDone;
+    const pulse = 1 + Math.sin(this.time * 3.5) * 0.08;
+
+    ctx.save();
+    ctx.translate(map.extraction.x, map.extraction.y);
+
+    // Portal ground glow
+    ctx.fillStyle = exitUnlocked ? 'rgba(52, 211, 153, 0.30)' : 'rgba(245, 158, 11, 0.16)';
     ctx.beginPath();
-    ctx.arc(map.extraction.x, map.extraction.y, map.extraction.radius * pulse, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = player.hasObjective ? 'rgba(52, 211, 153, 0.28)' : 'rgba(52, 211, 153, 0.14)';
+    ctx.arc(0, 0, map.extraction.radius * 1.15 * pulse, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#a7f3d0';
+
+    // Stone doorway arch frame
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(-20, -24, 40, 42);
+    ctx.strokeStyle = exitUnlocked ? '#34d399' : '#f59e0b';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(-20, -24, 40, 42);
+
+    // Door panels (open glowing interior when unlocked, closed wooden door when locked)
+    if (exitUnlocked) {
+      ctx.fillStyle = '#065f46';
+      ctx.fillRect(-15, -19, 30, 34);
+      ctx.fillStyle = '#34d399';
+      ctx.fillRect(-8, -14, 16, 26);
+    } else {
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(-15, -19, 30, 34);
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(-14, -18, 13, 32);
+      ctx.strokeRect(1, -18, 13, 32);
+      // Lock emblem
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(0, -1, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Clear floating label
+    ctx.fillStyle = exitUnlocked ? '#a7f3d0' : '#fde68a';
     ctx.font = 'bold 10px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('EXIT', map.extraction.x, map.extraction.y + 3);
+    ctx.fillText(exitUnlocked ? 'EXIT OPEN' : 'EXIT DOOR', 0, 29);
+    ctx.restore();
 
     // 4. Objective (Glowing Forest Relic Diamond)
     if (!map.objective.collected) {
@@ -448,36 +482,8 @@ export class Renderer {
         ctx.fill();
       }
 
-      // Guard shadow & armored body
-      ctx.save();
-      ctx.translate(g.x, g.y);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
-      ctx.beginPath();
-      ctx.arc(3, 4, g.radius, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.rotate(g.angle);
-      const bodyCol =
-        g.state === GUARD_STATE.ALERT
-          ? CONFIG.COLORS.GUARD_ALERT
-          : g.state === GUARD_STATE.SUSPICIOUS || g.state === GUARD_STATE.SEARCH
-          ? CONFIG.COLORS.GUARD_SUSPICIOUS
-          : CONFIG.COLORS.GUARD_PATROL;
-
-      ctx.fillStyle = '#1f2937';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, g.radius * 0.72, g.radius * 1.02, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = bodyCol;
-      ctx.beginPath();
-      ctx.arc(2, 0, g.radius * 0.65, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Visor
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(6, -5, 4, 10);
-      ctx.restore();
+      // Realistic Human Guard with distinct uniform per level/type
+      this.drawHumanGuard(ctx, g, map.levelId, guards.indexOf(g));
 
       // Mini suspicion bar when > 0
       if (g.suspicion > 0) {
@@ -548,6 +554,78 @@ export class Renderer {
       ctx.fill();
     }
     ctx.globalAlpha = 1;
+  }
+
+  drawHumanGuard(ctx, g, levelId, idx) {
+    const uniforms = [
+      { jacket: '#3f6212', trim: '#bef264', hat: '#5c4033', skin: '#f1c27d', pants: '#1f2937' }, // Forest Ranger
+      { jacket: '#1e3a8a', trim: '#93c5fd', hat: '#0f172a', skin: '#e0ac69', pants: '#1e293b' }, // River Watchman
+      { jacket: '#991b1b', trim: '#fca5a5', hat: '#450a0a', skin: '#c68642', pants: '#27272a' }, // Mercenary
+      { jacket: '#334155', trim: '#cbd5e1', hat: '#0f172a', skin: '#f1c27d', pants: '#0f172a' }, // Outpost Trooper
+      { jacket: '#4c1d95', trim: '#facc15', hat: '#1e1b4b', skin: '#e0ac69', pants: '#0f172a' }, // Sanctum Elite
+    ];
+    const u = uniforms[(levelId - 1 + idx) % uniforms.length];
+    const isAlert = g.state === GUARD_STATE.ALERT;
+    const isWarn = g.state === GUARD_STATE.SUSPICIOUS || g.state === GUARD_STATE.SEARCH;
+    const swing = g.isMoving ? Math.sin(g.animTime || 0) * (isAlert ? 6.5 : 4.2) : 0;
+
+    ctx.save();
+    ctx.translate(g.x, g.y);
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+    ctx.beginPath();
+    ctx.arc(3, 4, g.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.rotate(g.angle);
+
+    // Boots / Legs
+    ctx.fillStyle = u.pants;
+    ctx.beginPath();
+    ctx.arc(swing, -6.5, 4, 0, Math.PI * 2);
+    ctx.arc(-swing, 6.5, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Arms & Hands (right hand holds glowing lantern/flashlight)
+    ctx.fillStyle = u.skin;
+    ctx.beginPath();
+    ctx.arc(-swing * 0.7 + 3, -11.5, 3.4, 0, Math.PI * 2);
+    ctx.arc(swing * 0.4 + 6, 10.5, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Lantern / Flashlight in right hand
+    ctx.fillStyle = isAlert ? '#ef4444' : isWarn ? '#facc15' : '#fef08a';
+    ctx.beginPath();
+    ctx.arc(swing * 0.4 + 10, 10.5, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Uniform Shoulders / Torso Jacket
+    ctx.fillStyle = isAlert ? '#b91c1c' : u.jacket;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 8.8, 12.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = isWarn ? '#facc15' : u.trim;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Head / Cap / Helmet
+    ctx.fillStyle = u.skin;
+    ctx.beginPath();
+    ctx.arc(3.5, 0, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = u.hat;
+    ctx.beginPath();
+    ctx.arc(1.2, 0, 6.4, Math.PI * 0.55, Math.PI * 1.45);
+    ctx.fill();
+    ctx.fillRect(1, -6.2, 5, 12.4);
+
+    // Visor / Brim pointing forward
+    ctx.fillStyle = u.trim;
+    ctx.fillRect(5.2, -4.5, 2.2, 9);
+
+    ctx.restore();
   }
 
   drawPlayer(ctx, player) {

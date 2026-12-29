@@ -20,6 +20,8 @@ export class Guard {
     this.targetX = this.x;
     this.targetY = this.y;
     this.searchTimer = 0;
+    this.animTime = 0;
+    this.isMoving = false;
   }
 
   canSeePlayer(player, map) {
@@ -95,8 +97,11 @@ export class Guard {
       this.suspicion = Math.max(0, this.suspicion - 35 * dt);
     }
 
+    this.isMoving = false;
     if (this.state === GUARD_STATE.ALERT) {
-      this.moveToward(this.targetX, this.targetY, CONFIG.GUARD_CHASE_SPEED * speedMult, dt, map);
+      const arrived = this.moveToward(this.targetX, this.targetY, CONFIG.GUARD_CHASE_SPEED * speedMult, dt, map);
+      this.isMoving = !arrived;
+      this.animTime += dt * (this.isMoving ? 13 : 2);
       if (!seesPlayer) {
         this.searchTimer -= dt;
         if (this.searchTimer <= 0) {
@@ -106,6 +111,8 @@ export class Guard {
       }
     } else if (this.state === GUARD_STATE.SUSPICIOUS || this.state === GUARD_STATE.SEARCH) {
       const arrived = this.moveToward(this.targetX, this.targetY, CONFIG.GUARD_SPEED * speedMult, dt, map);
+      this.isMoving = !arrived;
+      this.animTime += dt * (this.isMoving ? 8 : 2.5);
       if (arrived) {
         this.angle += Math.sin(this.searchTimer * 4) * 2.5 * dt;
       }
@@ -115,7 +122,10 @@ export class Guard {
       }
     } else if (this.state === GUARD_STATE.PATROL && this.waypoints.length > 1) {
       const wp = this.waypoints[this.currentWaypoint];
-      if (this.moveToward(wp.x, wp.y, CONFIG.GUARD_SPEED * speedMult, dt, map)) {
+      const arrived = this.moveToward(wp.x, wp.y, CONFIG.GUARD_SPEED * speedMult, dt, map);
+      this.isMoving = !arrived;
+      this.animTime += dt * 7;
+      if (arrived) {
         this.currentWaypoint = (this.currentWaypoint + 1) % this.waypoints.length;
       }
     }
