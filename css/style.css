@@ -14,6 +14,121 @@ body {
   min-height: 100vh;
 }
 
+.hidden {
+  display: none !important;
+}
+
+#menu-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #1b3320 0%, #0b140d 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+}
+
+.menu-panel {
+  background-color: #151f18;
+  border: 2px solid #2d5a27;
+  border-radius: 12px;
+  padding: 32px 40px;
+  width: 420px;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+
+.game-title {
+  font-size: 32px;
+  letter-spacing: 2px;
+  color: #34d399;
+  margin-bottom: 4px;
+}
+
+.game-subtitle {
+  font-size: 14px;
+  color: #94a3b8;
+  margin-bottom: 24px;
+}
+
+.menu-panel h2 {
+  font-size: 24px;
+  color: #34d399;
+  margin-bottom: 20px;
+}
+
+.menu-buttons,
+.level-list,
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.menu-btn {
+  padding: 12px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #e2e8f0;
+  background-color: #1e2d22;
+  border: 1px solid #35523b;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.1s;
+}
+
+.menu-btn:hover {
+  background-color: #29402e;
+  transform: translateY(-1px);
+}
+
+.menu-btn.primary {
+  background-color: #10b981;
+  color: #062016;
+  border-color: #34d399;
+}
+
+.menu-btn.primary:hover {
+  background-color: #34d399;
+}
+
+.info-box {
+  text-align: left;
+  background-color: #101812;
+  border: 1px solid #263829;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #101812;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.hud-btn {
+  background-color: #1e2d22;
+  color: #e2e8f0;
+  border: 1px solid #35523b;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hud-btn:hover {
+  background-color: #29402e;
+}
+
 #game-container {
   display: flex;
   flex-direction: column;
