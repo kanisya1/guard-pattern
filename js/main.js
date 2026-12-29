@@ -65,6 +65,41 @@ const shopState = JSON.parse(
   localStorage.getItem('shadowProtocolShop') ||
     '{"owned":["outfit:default","hairstyle:none","accessory:none"],"equipped":{"outfit":"default","hairstyle":"none","accessory":"none"}}'
 );
+let unlockedLevel = Number(localStorage.getItem('shadowProtocolUnlockedLevel') || 1);
+const completedLevels = new Set(JSON.parse(localStorage.getItem('shadowProtocolCompleted') || '[]'));
+
+function updateLevelButtons() {
+  document.querySelectorAll('.level-btn').forEach((btn) => {
+    const lvl = Number(btn.dataset.level);
+    const baseText = btn.textContent.replace(/^🔒\s*/, '').replace(/\s*✓$/, '');
+    const unlocked = lvl <= unlockedLevel;
+    const done = completedLevels.has(lvl);
+    btn.disabled = !unlocked;
+    btn.textContent = `${unlocked ? '' : '🔒 '}${baseText}${done ? ' ✓' : ''}`;
+  });
+}
+
+function renderDashboard() {
+  const doneCount = completedLevels.size;
+  document.getElementById('dash-progress').textContent = `${doneCount} / 5 Levels`;
+  document.getElementById('dash-progress-bar').style.width = `${(doneCount / 5) * 100}%`;
+  document.getElementById('dash-coins').textContent = totalCoins;
+  document.getElementById('dash-unlocked').textContent = `${Math.min(5, unlockedLevel)} / 5`;
+  document.getElementById('dash-daily').textContent = `${dailyState.claimed} / 7 Claimed`;
+
+  const findName = (type, id) => (SHOP_ITEMS.find((i) => i.type === type && i.id === id) || { name: id }).name;
+  document.getElementById('dash-gear').textContent = [
+    findName('outfit', shopState.equipped.outfit),
+    findName('hairstyle', shopState.equipped.hairstyle),
+    findName('accessory', shopState.equipped.accessory),
+  ].join(' · ');
+
+  document.getElementById('dash-levels-list').textContent = [1, 2, 3, 4, 5]
+    .map((l) => `L${l}: ${completedLevels.has(l) ? 'Completed' : l <= unlockedLevel ? 'Unlocked' : 'Locked'}`)
+    .join(' | ');
+}
+
+updateLevelButtons();
 
 function saveDaily() {
   localStorage.setItem('shadowProtocolDaily', JSON.stringify(dailyState));
@@ -306,7 +341,26 @@ function returnToMenu() {
 
 // Menu button bindings
 document.getElementById('btn-play').addEventListener('click', () => startGame(currentLevel));
-document.getElementById('btn-levels').addEventListener('click', () => showPanel('levels-screen'));
+document.getElementById('btn-dashboard').addEventListener('click', () => {
+  renderDashboard();
+  showPanel('dashboard-screen');
+});
+document.getElementById('btn-levels').addEventListener('click', () => {
+  updateLevelButtons();
+  showPanel('levels-screen');
+});
+document.getElementById('dash-btn-daily').addEventListener('click', () => {
+  renderDailyRewards();
+  showPanel('daily-screen');
+});
+document.getElementById('dash-btn-shop').addEventListener('click', () => {
+  renderShop();
+  showPanel('shop-screen');
+});
+document.getElementById('dash-btn-levels').addEventListener('click', () => {
+  updateLevelButtons();
+  showPanel('levels-screen');
+});
 document.getElementById('btn-daily').addEventListener('click', () => {
   renderDailyRewards();
   showPanel('daily-screen');
@@ -537,6 +591,13 @@ function gameLoop(now) {
       Math.hypot(player.x - map.extraction.x, player.y - map.extraction.y) < player.radius + map.extraction.radius
     ) {
       const earned = awardCoinsOnce(`L${currentLevel}-complete`, 100);
+      completedLevels.add(currentLevel);
+      localStorage.setItem('shadowProtocolCompleted', JSON.stringify([...completedLevels]));
+      if (currentLevel >= unlockedLevel && currentLevel < 5) {
+        unlockedLevel = currentLevel + 1;
+        localStorage.setItem('shadowProtocolUnlockedLevel', String(unlockedLevel));
+      }
+      updateLevelButtons();
       objectiveStatusEl.textContent = 'MISSION COMPLETE!';
       showStatusOverlay(
         'victory',

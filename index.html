@@ -14,6 +14,7 @@
       <p class="game-subtitle">Forest Stealth Infiltration</p>
       <div class="menu-buttons">
         <button id="btn-play" class="menu-btn primary">Play</button>
+        <button id="btn-dashboard" class="menu-btn">Dashboard</button>
         <button id="btn-levels" class="menu-btn">Level Selection</button>
         <button id="btn-daily" class="menu-btn">Daily Rewards</button>
         <button id="btn-shop" class="menu-btn">Character Shop</button>
@@ -21,6 +22,40 @@
         <button id="btn-settings" class="menu-btn">Settings</button>
         <button id="btn-credits" class="menu-btn">Credits</button>
       </div>
+    </div>
+
+    <!-- Player Dashboard -->
+    <div id="dashboard-screen" class="menu-panel wide-panel hidden">
+      <h2>Player Dashboard</h2>
+      <div class="dash-stats">
+        <div class="dash-card">
+          <span class="dash-label">Progress</span>
+          <strong id="dash-progress">0 / 5 Levels</strong>
+          <div class="dash-bar-bg"><div id="dash-progress-bar"></div></div>
+        </div>
+        <div class="dash-card">
+          <span class="dash-label">Total Coins</span>
+          <strong id="dash-coins">0</strong>
+        </div>
+        <div class="dash-card">
+          <span class="dash-label">Unlocked Levels</span>
+          <strong id="dash-unlocked">1 / 5</strong>
+        </div>
+        <div class="dash-card">
+          <span class="dash-label">Daily Rewards</span>
+          <strong id="dash-daily">0 / 7 Claimed</strong>
+        </div>
+      </div>
+      <div class="info-box">
+        <p><strong>Equipped Gear:</strong> <span id="dash-gear">Ranger Cloak · Default Hood · None</span></p>
+        <p><strong>Levels Status:</strong> <span id="dash-levels-list"></span></p>
+      </div>
+      <div class="dash-actions">
+        <button id="dash-btn-daily" class="menu-btn">Open Daily Rewards</button>
+        <button id="dash-btn-shop" class="menu-btn">Open Shop</button>
+        <button id="dash-btn-levels" class="menu-btn primary">Select Level</button>
+      </div>
+      <button class="menu-btn back-btn" data-target="main-menu">Back</button>
     </div>
 
     <!-- Level Selection -->
