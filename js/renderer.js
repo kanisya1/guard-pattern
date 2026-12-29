@@ -8,7 +8,7 @@ export class Renderer {
     this.time = 0;
   }
 
-  render(map, player, guards) {
+  render(map, player, guards, decoys = []) {
     this.time += 0.016;
     const ctx = this.ctx;
 
@@ -201,6 +201,15 @@ export class Renderer {
 
     // 8. Player (Animated Human Forest Ranger)
     this.drawPlayer(ctx, player);
+
+    // 8b. Active Decoy Sound Rings
+    for (const d of decoys) {
+      ctx.strokeStyle = `rgba(56, 189, 248, ${d.alpha})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     // 9. Trees (Rendered above ground/characters for canopy depth)
     for (const t of map.trees) {

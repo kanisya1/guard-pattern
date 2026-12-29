@@ -10,11 +10,16 @@ const menuOverlay = document.getElementById('menu-overlay');
 const gameContainer = document.getElementById('game-container');
 const panels = document.querySelectorAll('.menu-panel');
 
+const objectiveStatusEl = document.getElementById('objective-status');
+const alertStatusEl = document.getElementById('alert-status');
+const decoyCountEl = document.getElementById('decoy-count');
+
 let isRunning = false;
 let currentLevel = 1;
 let map = new GameMap();
 let player = new Player(80, 520);
 let guards = [];
+let decoys = [];
 const renderer = new Renderer(ctx);
 
 function showPanel(panelId) {
@@ -27,10 +32,25 @@ function startGame(level = 1) {
   map = new GameMap(level);
   player = new Player(map.spawn.x, map.spawn.y);
   guards = map.guardWaypoints.map((wp) => new Guard(wp));
+  decoys = [];
+
+  objectiveStatusEl.textContent = `${map.levelName}: Collect Forest Relic`;
+  alertStatusEl.textContent = 'UNDETECTED';
+  decoyCountEl.textContent = player.decoys;
 
   menuOverlay.classList.add('hidden');
   gameContainer.classList.remove('hidden');
   isRunning = true;
+}
+
+function throwDecoy() {
+  if (!isRunning || player.decoys <= 0) return;
+  player.decoys -= 1;
+  decoyCountEl.textContent = player.decoys;
+  const dist = 60;
+  const dx = player.x + Math.cos(player.angle) * dist;
+  const dy = player.y + Math.sin(player.angle) * dist;
+  decoys.push({ x: dx, y: dy, radius: 10, maxRadius: 120, alpha: 0.9 });
 }
 
 function returnToMenu() {
@@ -61,11 +81,37 @@ window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (e.code === 'Escape' && isRunning) {
     returnToMenu();
+  } else if (e.code === 'KeyE' && isRunning) {
+    throwDecoy();
+  } else if (e.code === 'KeyR' && isRunning) {
+    startGame(currentLevel);
   }
 });
 window.addEventListener('keyup', (e) => {
   keys[e.code] = false;
 });
+
+// Mobile Touch & Pointer Controls
+document.querySelectorAll('.touch-btn[data-key]').forEach((btn) => {
+  const key = btn.dataset.key;
+  const press = (e) => {
+    e.preventDefault();
+    keys[key] = true;
+    btn.classList.add('active');
+  };
+  const release = (e) => {
+    e.preventDefault();
+    keys[key] = false;
+    btn.classList.remove('active');
+  };
+  btn.addEventListener('touchstart', press, { passive: false });
+  btn.addEventListener('touchend', release, { passive: false });
+  btn.addEventListener('mousedown', press);
+  btn.addEventListener('mouseup', release);
+  btn.addEventListener('mouseleave', release);
+});
+
+document.getElementById('touch-decoy').addEventListener('click', throwDecoy);
 
 let lastTime = performance.now();
 function gameLoop(now) {
@@ -77,7 +123,34 @@ function gameLoop(now) {
     for (const guard of guards) {
       guard.update(dt);
     }
-    renderer.render(map, player, guards);
+
+    // Update decoy sound rings
+    for (let i = decoys.length - 1; i >= 0; i--) {
+      const d = decoys[i];
+      d.radius += 140 * dt;
+      d.alpha -= 0.9 * dt;
+      if (d.alpha <= 0) decoys.splice(i, 1);
+    }
+
+    // Objective collection
+    if (
+      !map.objective.collected &&
+      Math.hypot(player.x - map.objective.x, player.y - map.objective.y) < player.radius + map.objective.radius
+    ) {
+      map.objective.collected = true;
+      player.hasObjective = true;
+      objectiveStatusEl.textContent = 'Relic Collected! Reach Extraction Portal';
+    }
+
+    // Extraction check
+    if (
+      player.hasObjective &&
+      Math.hypot(player.x - map.extraction.x, player.y - map.extraction.y) < player.radius + map.extraction.radius
+    ) {
+      objectiveStatusEl.textContent = 'MISSION COMPLETE! (Press R to Replay)';
+    }
+
+    renderer.render(map, player, guards, decoys);
   }
 
   requestAnimationFrame(gameLoop);

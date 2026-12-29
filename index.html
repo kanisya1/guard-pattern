@@ -93,6 +93,23 @@
 
     <canvas id="game-canvas" width="960" height="600"></canvas>
 
+    <!-- Mobile Touch Controls -->
+    <div id="touch-controls">
+      <div class="dpad">
+        <button class="touch-btn" data-key="ArrowUp">▲</button>
+        <div class="dpad-row">
+          <button class="touch-btn" data-key="ArrowLeft">◀</button>
+          <button class="touch-btn" data-key="ArrowDown">▼</button>
+          <button class="touch-btn" data-key="ArrowRight">▶</button>
+        </div>
+      </div>
+      <div class="touch-actions">
+        <button class="touch-btn action" data-key="ShiftLeft">Sprint</button>
+        <button class="touch-btn action" data-key="KeyC">Crouch</button>
+        <button class="touch-btn action" id="touch-decoy">Decoy</button>
+      </div>
+    </div>
+
     <footer id="controls-hint">
       <span><strong>WASD / Arrows:</strong> Move</span>
       <span><strong>Shift:</strong> Sprint</span>
