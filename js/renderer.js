@@ -197,6 +197,14 @@ export class Renderer {
         Math.PI * 2
       );
       ctx.fill();
+
+      // State indicator (? or !)
+      if (g.state === GUARD_STATE.ALERT || g.state === GUARD_STATE.SUSPICIOUS || g.state === GUARD_STATE.SEARCH) {
+        ctx.fillStyle = g.state === GUARD_STATE.ALERT ? '#ef4444' : '#facc15';
+        ctx.font = 'bold 15px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(g.state === GUARD_STATE.ALERT ? '!' : '?', g.x, g.y - 20);
+      }
     }
 
     // 8. Player (Animated Human Forest Ranger)

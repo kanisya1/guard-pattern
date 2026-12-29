@@ -1,5 +1,5 @@
-import { Player } from './player.js';
-import { Guard } from './guard.js';
+import { Player, PLAYER_STATE } from './player.js';
+import { Guard, GUARD_STATE } from './guard.js';
 import { GameMap } from './map.js';
 import { Renderer } from './renderer.js';
 
@@ -51,6 +51,9 @@ function throwDecoy() {
   const dx = player.x + Math.cos(player.angle) * dist;
   const dy = player.y + Math.sin(player.angle) * dist;
   decoys.push({ x: dx, y: dy, radius: 10, maxRadius: 120, alpha: 0.9 });
+  for (const guard of guards) {
+    guard.hearStimulus(dx, dy, 170);
+  }
 }
 
 function returnToMenu() {
@@ -120,8 +123,34 @@ function gameLoop(now) {
 
   if (isRunning) {
     player.update(dt, keys, map);
+
+    const speedMult = Number(document.getElementById('setting-difficulty').value) || 1;
+    let highestState = GUARD_STATE.PATROL;
+
     for (const guard of guards) {
-      guard.update(dt);
+      if (player.state === PLAYER_STATE.RUN) {
+        guard.hearStimulus(player.x, player.y, 120);
+      }
+      guard.update(dt, player, map, speedMult);
+
+      if (guard.state === GUARD_STATE.ALERT) {
+        highestState = GUARD_STATE.ALERT;
+        if (Math.hypot(guard.x - player.x, guard.y - player.y) < guard.radius + player.radius) {
+          isRunning = false;
+          alertStatusEl.textContent = 'CAUGHT! (Press R to Retry)';
+        }
+      } else if (guard.state !== GUARD_STATE.PATROL && highestState !== GUARD_STATE.ALERT) {
+        highestState = GUARD_STATE.SUSPICIOUS;
+      }
+    }
+
+    if (isRunning) {
+      alertStatusEl.textContent =
+        highestState === GUARD_STATE.ALERT
+          ? 'ALERT!'
+          : highestState === GUARD_STATE.SUSPICIOUS
+          ? 'SUSPICIOUS'
+          : 'UNDETECTED';
     }
 
     // Update decoy sound rings
