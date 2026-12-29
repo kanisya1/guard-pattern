@@ -2,6 +2,7 @@ import { Player, PLAYER_STATE } from './player.js';
 import { Guard, GUARD_STATE } from './guard.js';
 import { GameMap } from './map.js';
 import { Renderer } from './renderer.js';
+import { loadSave, saveGame, resetSave } from './storage.js';
 
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
@@ -18,16 +19,26 @@ const livesDisplayEl = document.getElementById('lives-display');
 const coinCountEl = document.getElementById('coin-count');
 const timerDisplayEl = document.getElementById('timer-display');
 
-// Persistent coin balance & claimed reward IDs (prevents duplicate rewards)
-let totalCoins = Number(localStorage.getItem('shadowProtocolCoins') || 0);
-const claimedRewards = new Set(JSON.parse(localStorage.getItem('shadowProtocolClaimedRewards') || '[]'));
+// Unified persistent save state (survives browser refresh)
+let saveData = loadSave();
+let totalCoins = saveData.coins;
+const claimedRewards = new Set(saveData.claimedRewards);
+
+function persistAll() {
+  saveData.coins = totalCoins;
+  saveData.claimedRewards = [...claimedRewards];
+  saveData.completedLevels = [...completedLevels];
+  saveData.unlockedLevel = unlockedLevel;
+  saveData.daily = dailyState;
+  saveData.shop = shopState;
+  saveGame(saveData);
+}
 
 function awardCoinsOnce(rewardId, amount) {
   if (claimedRewards.has(rewardId)) return false;
   claimedRewards.add(rewardId);
   totalCoins += amount;
-  localStorage.setItem('shadowProtocolCoins', String(totalCoins));
-  localStorage.setItem('shadowProtocolClaimedRewards', JSON.stringify([...claimedRewards]));
+  persistAll();
   coinCountEl.textContent = totalCoins;
   return true;
 }
@@ -60,13 +71,42 @@ const SHOP_ITEMS = [
   { id: 'scarf', type: 'accessory', name: 'Golden Scarf', price: 140, color: '#facc15' },
 ];
 
-const dailyState = JSON.parse(localStorage.getItem('shadowProtocolDaily') || '{"claimed":0,"lastDate":""}');
-const shopState = JSON.parse(
-  localStorage.getItem('shadowProtocolShop') ||
-    '{"owned":["outfit:default","hairstyle:none","accessory:none"],"equipped":{"outfit":"default","hairstyle":"none","accessory":"none"}}'
-);
-let unlockedLevel = Number(localStorage.getItem('shadowProtocolUnlockedLevel') || 1);
-const completedLevels = new Set(JSON.parse(localStorage.getItem('shadowProtocolCompleted') || '[]'));
+const dailyState = saveData.daily;
+const shopState = saveData.shop;
+let unlockedLevel = saveData.unlockedLevel;
+const completedLevels = new Set(saveData.completedLevels);
+
+// Restore saved settings
+const settingConesEl = document.getElementById('setting-cones');
+const settingSfxEl = document.getElementById('setting-sfx');
+const settingDifficultyEl = document.getElementById('setting-difficulty');
+settingConesEl.checked = saveData.settings.showCones;
+settingSfxEl.checked = saveData.settings.sfx;
+settingDifficultyEl.value = saveData.settings.difficulty;
+
+[settingConesEl, settingSfxEl, settingDifficultyEl].forEach((el) => {
+  el.addEventListener('change', () => {
+    saveData.settings.showCones = settingConesEl.checked;
+    saveData.settings.sfx = settingSfxEl.checked;
+    saveData.settings.difficulty = settingDifficultyEl.value;
+    persistAll();
+  });
+});
+
+document.getElementById('btn-reset-save').addEventListener('click', () => {
+  if (!confirm('Reset all saved coins, unlocked levels, rewards, and purchases?')) return;
+  saveData = resetSave();
+  totalCoins = 0;
+  claimedRewards.clear();
+  completedLevels.clear();
+  unlockedLevel = 1;
+  dailyState.claimed = 0;
+  dailyState.lastDate = '';
+  shopState.owned = [...saveData.shop.owned];
+  shopState.equipped = { ...saveData.shop.equipped };
+  coinCountEl.textContent = 0;
+  updateLevelButtons();
+});
 
 function updateLevelButtons() {
   document.querySelectorAll('.level-btn').forEach((btn) => {
@@ -102,11 +142,11 @@ function renderDashboard() {
 updateLevelButtons();
 
 function saveDaily() {
-  localStorage.setItem('shadowProtocolDaily', JSON.stringify(dailyState));
+  persistAll();
 }
 
 function saveShop() {
-  localStorage.setItem('shadowProtocolShop', JSON.stringify(shopState));
+  persistAll();
 }
 
 function renderDailyRewards() {
@@ -185,11 +225,10 @@ function renderShop() {
       btn.addEventListener('click', () => {
         if (totalCoins < item.price) return;
         totalCoins -= item.price;
-        localStorage.setItem('shadowProtocolCoins', String(totalCoins));
         coinCountEl.textContent = totalCoins;
         shopState.owned.push(key);
         shopState.equipped[item.type] = item.id;
-        saveShop();
+        persistAll();
         renderShop();
       });
     }
@@ -592,11 +631,10 @@ function gameLoop(now) {
     ) {
       const earned = awardCoinsOnce(`L${currentLevel}-complete`, 100);
       completedLevels.add(currentLevel);
-      localStorage.setItem('shadowProtocolCompleted', JSON.stringify([...completedLevels]));
       if (currentLevel >= unlockedLevel && currentLevel < 5) {
         unlockedLevel = currentLevel + 1;
-        localStorage.setItem('shadowProtocolUnlockedLevel', String(unlockedLevel));
       }
+      persistAll();
       updateLevelButtons();
       objectiveStatusEl.textContent = 'MISSION COMPLETE!';
       showStatusOverlay(
