@@ -144,7 +144,7 @@ const LEVELS = {
     ],
   },
   4: {
-    name: 'Boulder Canyon',
+    name: 'Locked Outpost',
     spawn: { x: 80, y: 520 },
     objective: { x: 860, y: 90 },
     extraction: { x: 80, y: 520 },
@@ -154,6 +154,10 @@ const LEVELS = {
       { x: 500, y: 350, w: 65, h: 75 },
       { x: 800, y: 350, w: 65, h: 75 },
     ],
+    keys: [{ x: 460, y: 490, radius: 11, collected: false }],
+    doors: [{ x: 640, y: 280, w: 45, h: 18, open: false }],
+    gates: [{ x: 780, y: 150, w: 18, h: 70, open: false }],
+    switches: [{ x: 260, y: 100, radius: 14, activated: false }],
     walls: [
       { x: 300, y: 120, w: 45, h: 180, type: 'ruin' },
       { x: 640, y: 80, w: 45, h: 200, type: 'ruin' },
@@ -256,6 +260,8 @@ export class GameMap {
     this.gates = (data.gates || []).map((g) => ({ ...g }));
     this.switches = (data.switches || []).map((s) => ({ ...s }));
     this.collectibles = (data.collectibles || []).map((c) => ({ ...c }));
+    this.keys = (data.keys || []).map((k) => ({ ...k }));
+    this.doors = (data.doors || []).map((d) => ({ ...d }));
     this.walls = data.walls;
     this.rocks = data.rocks;
     this.pathways = data.pathways;
@@ -287,7 +293,7 @@ export class GameMap {
     });
     if (hitWall) return true;
 
-    // Closed Gates
+    // Closed Gates & Locked Doors
     const hitGate = this.gates.some((g) => {
       if (g.open) return false;
       const closestX = Math.max(g.x, Math.min(cx, g.x + g.w));
@@ -295,6 +301,14 @@ export class GameMap {
       return Math.hypot(cx - closestX, cy - closestY) < r;
     });
     if (hitGate) return true;
+
+    const hitDoor = this.doors.some((d) => {
+      if (d.open) return false;
+      const closestX = Math.max(d.x, Math.min(cx, d.x + d.w));
+      const closestY = Math.max(d.y, Math.min(cy, d.y + d.h));
+      return Math.hypot(cx - closestX, cy - closestY) < r;
+    });
+    if (hitDoor) return true;
 
     // Rocks
     const hitRock = this.rocks.some((rock) => Math.hypot(cx - rock.x, cy - rock.y) < r + rock.r - 2);

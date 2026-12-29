@@ -176,6 +176,15 @@ function gameLoop(now) {
       if (d.alpha <= 0) decoys.splice(i, 1);
     }
 
+    // Key & Locked Door interaction
+    for (const k of map.keys) {
+      if (!k.collected && Math.hypot(player.x - k.x, player.y - k.y) < player.radius + k.radius) {
+        k.collected = true;
+        map.doors.forEach((d) => (d.open = true));
+        objectiveStatusEl.textContent = 'Outpost Key Found! Doors Unlocked';
+      }
+    }
+
     // Switch & Gate interaction (all switches must be activated)
     for (const sw of map.switches) {
       if (!sw.activated && Math.hypot(player.x - sw.x, player.y - sw.y) < player.radius + sw.radius) {

@@ -88,7 +88,27 @@ export class Renderer {
       ctx.stroke();
     }
 
-    // 3. Extraction Zone (Moonlit Portal)
+    // 2d. Locked Doors & Keys
+    for (const d of map.doors) {
+      if (!d.open) {
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(d.x, d.y, d.w, d.h);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(d.x, d.y, d.w, d.h);
+      }
+    }
+
+    for (const k of map.keys) {
+      if (!k.collected) {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(k.x, k.y, k.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(k.x - 2, k.y - 2, 4, 4);
+      }
+    }
     const pulse = 1 + Math.sin(this.time * 3) * 0.08;
     ctx.strokeStyle = CONFIG.COLORS.EXTRACTION;
     ctx.lineWidth = 3;
