@@ -263,6 +263,26 @@ export class Renderer {
       }
     }
 
+    // 2e. Distinct Starting Point Marker (START pad)
+    ctx.save();
+    ctx.translate(map.spawn.x, map.spawn.y);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = 'bold 9px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('START', 0, 32);
+    ctx.restore();
+
     // 3. Visible & Functional Exit Door
     const allTreasuresDone = map.collectibles.every((c) => c.collected);
     const exitUnlocked = player.hasObjective && allTreasuresDone;
