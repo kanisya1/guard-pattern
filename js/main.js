@@ -501,6 +501,9 @@ document.getElementById('btn-gadget-boost').addEventListener('click', () => useG
 document.getElementById('btn-gadget-radar').addEventListener('click', () => useGadget('radar'));
 
 let lastTime = performance.now();
+// Render an initial frame immediately so canvas is never blank
+renderer.render(map, player, map.guardWaypoints.map((wp) => new Guard(wp)), [], shopState.equipped, [], settingConesEl.checked);
+
 function gameLoop(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.1);
   lastTime = now;

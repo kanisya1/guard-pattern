@@ -264,6 +264,7 @@ const LEVELS = {
 export class GameMap {
   constructor(levelId = 1) {
     const data = LEVELS[levelId] || LEVELS[1];
+    this.levelId = Number(levelId) || 1;
     this.levelName = data.name;
     this.timeLimit = { 1: 90, 2: 120, 3: 150, 4: 160, 5: 180 }[levelId] || 120;
     this.spawn = { ...data.spawn };

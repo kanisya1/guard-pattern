@@ -2,84 +2,215 @@ import { CONFIG } from './config.js';
 import { GUARD_STATE } from './guard.js';
 import { PLAYER_STATE } from './player.js';
 
+const BIOMES = {
+  1: {
+    name: 'Sunlit Meadow',
+    bg: '#1b3520',
+    glow: 'rgba(134, 239, 172, 0.10)',
+    grass: '#264a2c',
+    path: '#755c3d',
+    pathBorder: '#524029',
+    river: '#1d4ed8',
+    shore: '#1e3a5f',
+    canopyDark: '#1b4d32',
+    canopyLight: '#388e5c',
+    bush: '#25603c',
+    bushLight: '#49a078',
+    firefly: '#fef08a',
+  },
+  2: {
+    name: 'Misty Riverbank',
+    bg: '#152c2b',
+    glow: 'rgba(94, 234, 212, 0.09)',
+    grass: '#1e3d3a',
+    path: '#6b5b47',
+    pathBorder: '#473c2f',
+    river: '#0369a1',
+    shore: '#164e63',
+    canopyDark: '#134e4a',
+    canopyLight: '#2d8a7e',
+    bush: '#1f5e58',
+    bushLight: '#3fa396',
+    firefly: '#99f6e4',
+  },
+  3: {
+    name: 'Golden Autumn',
+    bg: '#2b2416',
+    glow: 'rgba(251, 191, 36, 0.10)',
+    grass: '#3b301c',
+    path: '#7a5938',
+    pathBorder: '#523b24',
+    river: '#1e40af',
+    shore: '#1e3a5f',
+    canopyDark: '#7c2d12',
+    canopyLight: '#d97706',
+    bush: '#92400e',
+    bushLight: '#f59e0b',
+    firefly: '#fde68a',
+  },
+  4: {
+    name: 'Twilight Outpost',
+    bg: '#171f2e',
+    glow: 'rgba(96, 165, 250, 0.08)',
+    grass: '#202b3f',
+    path: '#574e46',
+    pathBorder: '#3b3530',
+    river: '#1e3a8a',
+    shore: '#172554',
+    canopyDark: '#1e293b',
+    canopyLight: '#334155',
+    bush: '#263849',
+    bushLight: '#47657d',
+    firefly: '#fed7aa',
+  },
+  5: {
+    name: 'Moonlit Sanctum',
+    bg: '#131d20',
+    glow: 'rgba(192, 132, 252, 0.09)',
+    grass: '#1c2b2f',
+    path: '#4b4554',
+    pathBorder: '#322d38',
+    river: '#0f4c5c',
+    shore: '#0a303a',
+    canopyDark: '#13313b',
+    canopyLight: '#285e6b',
+    bush: '#1f444d',
+    bushLight: '#387d8a',
+    firefly: '#e9d5ff',
+  },
+};
+
 export class Renderer {
   constructor(ctx) {
     this.ctx = ctx;
     this.time = 0;
+    this.fireflies = Array.from({ length: 18 }, (_, i) => ({
+      x: ((i * 137) % CONFIG.CANVAS_WIDTH),
+      y: ((i * 89) % CONFIG.CANVAS_HEIGHT),
+      speed: 8 + (i % 5) * 3,
+      phase: i * 1.1,
+    }));
   }
 
   render(map, player, guards, decoys = [], customization = {}, particles = [], showCones = true) {
     this.time += 0.016;
     this.customization = customization;
     const ctx = this.ctx;
+    const biome = BIOMES[map.levelId] || BIOMES[1];
 
-    // 1. Forest Floor Background
-    ctx.fillStyle = CONFIG.COLORS.BACKGROUND;
+    // 1. Distinct Biome Forest Floor Background
+    ctx.fillStyle = biome.bg;
     ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
 
-    // Subtle grass patches
-    ctx.fillStyle = CONFIG.COLORS.GRASS_PATCH;
+    // Soft atmospheric radial glow
+    const bgGrad = ctx.createRadialGradient(
+      CONFIG.CANVAS_WIDTH * 0.5,
+      CONFIG.CANVAS_HEIGHT * 0.45,
+      60,
+      CONFIG.CANVAS_WIDTH * 0.5,
+      CONFIG.CANVAS_HEIGHT * 0.45,
+      560
+    );
+    bgGrad.addColorStop(0, biome.glow);
+    bgGrad.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+
+    // Layered grass patches
+    ctx.fillStyle = biome.grass;
     for (const patch of map.grassPatches) {
       ctx.beginPath();
       ctx.arc(patch.x, patch.y, patch.r, 0, Math.PI * 2);
       ctx.fill();
+      ctx.beginPath();
+      ctx.arc(patch.x + patch.r * 0.55, patch.y - patch.r * 0.2, patch.r * 0.65, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    // 2. Dirt Pathways
+    // 2. Dirt Pathways with stone border & pebbles
     for (const p of map.pathways) {
-      ctx.fillStyle = CONFIG.COLORS.PATHWAY_BORDER;
-      ctx.fillRect(p.x - 3, p.y - 3, p.w + 6, p.h + 6);
-      ctx.fillStyle = CONFIG.COLORS.PATHWAY;
+      ctx.fillStyle = biome.pathBorder;
+      ctx.fillRect(p.x - 4, p.y - 4, p.w + 8, p.h + 8);
+      ctx.fillStyle = biome.path;
       ctx.fillRect(p.x, p.y, p.w, p.h);
+
+      // Subtle stepping-stone dots
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      for (let sx = p.x + 16; sx < p.x + p.w - 10; sx += 36) {
+        for (let sy = p.y + 14; sy < p.y + p.h - 10; sy += 26) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     }
 
-    // 2b. Rivers & Bridges
+    // 2b. Rivers with shoreline foam & animated ripples
     for (const rv of map.rivers) {
-      ctx.fillStyle = CONFIG.COLORS.RIVER_SHORE;
-      ctx.fillRect(rv.x - 4, rv.y - 4, rv.w + 8, rv.h + 8);
-      ctx.fillStyle = CONFIG.COLORS.RIVER;
+      ctx.fillStyle = biome.shore;
+      ctx.fillRect(rv.x - 5, rv.y - 5, rv.w + 10, rv.h + 10);
+      ctx.fillStyle = biome.river;
       ctx.fillRect(rv.x, rv.y, rv.w, rv.h);
 
-      // Subtle animated water ripples
-      ctx.strokeStyle = 'rgba(147, 197, 253, 0.25)';
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.32)';
       ctx.lineWidth = 2;
-      const offset = (this.time * 25) % 40;
-      for (let i = 0; i < Math.max(rv.w, rv.h); i += 40) {
+      const offset = (this.time * 28) % 44;
+      for (let i = -44; i < Math.max(rv.w, rv.h) + 44; i += 44) {
         ctx.beginPath();
         if (rv.w > rv.h) {
-          ctx.moveTo(rv.x + i + offset, rv.y + rv.h * 0.35);
-          ctx.lineTo(rv.x + i + offset + 16, rv.y + rv.h * 0.35);
+          ctx.moveTo(rv.x + i + offset, rv.y + rv.h * 0.32);
+          ctx.lineTo(rv.x + i + offset + 18, rv.y + rv.h * 0.32);
+          ctx.moveTo(rv.x + i + offset + 12, rv.y + rv.h * 0.68);
+          ctx.lineTo(rv.x + i + offset + 28, rv.y + rv.h * 0.68);
         } else {
-          ctx.moveTo(rv.x + rv.w * 0.35, rv.y + i + offset);
-          ctx.lineTo(rv.x + rv.w * 0.35, rv.y + i + offset + 16);
+          ctx.moveTo(rv.x + rv.w * 0.32, rv.y + i + offset);
+          ctx.lineTo(rv.x + rv.w * 0.32, rv.y + i + offset + 18);
+          ctx.moveTo(rv.x + rv.w * 0.68, rv.y + i + offset + 14);
+          ctx.lineTo(rv.x + rv.w * 0.68, rv.y + i + offset + 30);
         }
         ctx.stroke();
       }
     }
 
+    // Wooden Bridges with planks & side railings
     for (const b of map.bridges) {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-      ctx.fillRect(b.x + 3, b.y + 4, b.w, b.h);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+      ctx.fillRect(b.x + 4, b.y + 5, b.w, b.h);
       ctx.fillStyle = CONFIG.COLORS.BRIDGE;
       ctx.fillRect(b.x, b.y, b.w, b.h);
       ctx.fillStyle = CONFIG.COLORS.BRIDGE_PLANK;
       for (let px = b.x + 6; px < b.x + b.w - 4; px += 12) {
-        ctx.fillRect(px, b.y + 2, 3, b.h - 4);
+        ctx.fillRect(px, b.y + 3, 3, b.h - 6);
       }
+      ctx.fillStyle = '#92623a';
+      ctx.fillRect(b.x, b.y, b.w, 4);
+      ctx.fillRect(b.x, b.y + b.h - 4, b.w, 4);
     }
 
     // 2c. Gates & Switches
     for (const g of map.gates) {
       if (!g.open) {
-        ctx.fillStyle = '#991b1b';
+        ctx.fillStyle = '#450a0a';
         ctx.fillRect(g.x, g.y, g.w, g.h);
-        ctx.strokeStyle = '#fca5a5';
+        ctx.strokeStyle = '#f87171';
         ctx.lineWidth = 2;
         ctx.strokeRect(g.x, g.y, g.w, g.h);
+        // Iron bars
+        ctx.fillStyle = '#fca5a5';
+        if (g.w > g.h) {
+          for (let bx = g.x + 8; bx < g.x + g.w - 4; bx += 12) ctx.fillRect(bx, g.y + 2, 3, g.h - 4);
+        } else {
+          for (let by = g.y + 8; by < g.y + g.h - 4; by += 12) ctx.fillRect(g.x + 2, by, g.w - 4, 3);
+        }
       }
     }
 
     for (const s of map.switches) {
+      ctx.fillStyle = s.activated ? 'rgba(34, 197, 94, 0.25)' : 'rgba(245, 158, 11, 0.25)';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.radius + 5, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = s.activated ? '#22c55e' : '#f59e0b';
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
@@ -87,6 +218,11 @@ export class Renderer {
       ctx.strokeStyle = '#fef3c7';
       ctx.lineWidth = 2;
       ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 9px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.activated ? 'ON' : 'SW', s.x, s.y + 3);
     }
 
     // 2d. Locked Doors & Keys
@@ -97,45 +233,76 @@ export class Renderer {
         ctx.strokeStyle = '#fbbf24';
         ctx.lineWidth = 2;
         ctx.strokeRect(d.x, d.y, d.w, d.h);
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(d.x + d.w / 2, d.y + d.h / 2, 3.5, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
 
     for (const k of map.keys) {
       if (!k.collected) {
+        const bob = Math.sin(this.time * 4) * 2;
+        ctx.save();
+        ctx.translate(k.x, k.y + bob);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+        ctx.beginPath();
+        ctx.arc(0, 0, k.radius + 6, 0, Math.PI * 2);
+        ctx.fill();
         ctx.fillStyle = '#facc15';
         ctx.beginPath();
-        ctx.arc(k.x, k.y, k.radius, 0, Math.PI * 2);
+        ctx.arc(-4, 0, 5.5, 0, Math.PI * 2);
         ctx.fill();
+        ctx.fillRect(0, -2, 10, 4);
+        ctx.fillRect(6, 2, 2.5, 4);
         ctx.fillStyle = '#78350f';
-        ctx.fillRect(k.x - 2, k.y - 2, 4, 4);
+        ctx.beginPath();
+        ctx.arc(-4, 0, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
     }
+
+    // 3. Extraction Zone (Moonlit Portal)
     const pulse = 1 + Math.sin(this.time * 3) * 0.08;
     ctx.strokeStyle = CONFIG.COLORS.EXTRACTION;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(map.extraction.x, map.extraction.y, map.extraction.radius * pulse, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(52, 211, 153, 0.15)';
+    ctx.fillStyle = player.hasObjective ? 'rgba(52, 211, 153, 0.28)' : 'rgba(52, 211, 153, 0.14)';
     ctx.fill();
+    ctx.fillStyle = '#a7f3d0';
+    ctx.font = 'bold 10px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('EXIT', map.extraction.x, map.extraction.y + 3);
 
-    // 4. Objective (Glowing Forest Relic)
+    // 4. Objective (Glowing Forest Relic Diamond)
     if (!map.objective.collected) {
-      const glow = 1 + Math.sin(this.time * 4) * 0.15;
-      ctx.fillStyle = 'rgba(192, 132, 252, 0.25)';
+      const glow = 1 + Math.sin(this.time * 4) * 0.16;
+      ctx.fillStyle = 'rgba(192, 132, 252, 0.26)';
       ctx.beginPath();
-      ctx.arc(map.objective.x, map.objective.y, map.objective.radius * 1.6 * glow, 0, Math.PI * 2);
+      ctx.arc(map.objective.x, map.objective.y, map.objective.radius * 1.7 * glow, 0, Math.PI * 2);
       ctx.fill();
 
+      ctx.save();
+      ctx.translate(map.objective.x, map.objective.y + Math.sin(this.time * 3) * 2.5);
+      ctx.rotate(Math.PI / 4);
       ctx.fillStyle = CONFIG.COLORS.OBJECTIVE;
-      ctx.beginPath();
-      ctx.arc(map.objective.x, map.objective.y, map.objective.radius, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillRect(-9, -9, 18, 18);
+      ctx.strokeStyle = '#f3e8ff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-9, -9, 18, 18);
+      ctx.restore();
     }
 
     // 4b. Treasure Collectibles
     for (const c of map.collectibles) {
       if (!c.collected) {
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.radius + 5, 0, Math.PI * 2);
+        ctx.fill();
         ctx.fillStyle = '#fbbf24';
         ctx.beginPath();
         ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2);
@@ -164,23 +331,32 @@ export class Renderer {
       }
     }
 
-    // 5. Obstacles (Mossy Ruins & Fallen Logs)
+    // 5. Obstacles (Textured Mossy Ruins & Fallen Logs)
     for (const w of map.walls) {
-      // Drop shadow
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
       ctx.fillRect(w.x + 5, w.y + 6, w.w, w.h);
 
       if (w.type === 'log') {
         ctx.fillStyle = CONFIG.COLORS.TREE_TRUNK;
         ctx.fillRect(w.x, w.y, w.w, w.h);
-        ctx.fillStyle = CONFIG.COLORS.WALL_MOSS;
-        ctx.fillRect(w.x + 12, w.y, w.w * 0.35, 10);
+        ctx.fillStyle = '#6b4724';
+        ctx.fillRect(w.x + 4, w.y + 8, w.w - 8, 5);
+        ctx.fillStyle = biome.bush;
+        ctx.fillRect(w.x + 16, w.y, w.w * 0.32, 11);
       } else {
-        ctx.fillStyle = CONFIG.COLORS.WALL;
+        ctx.fillStyle = '#475569';
         ctx.fillRect(w.x, w.y, w.w, w.h);
-        ctx.fillStyle = CONFIG.COLORS.WALL_MOSS;
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.5;
+        for (let my = w.y + 24; my < w.y + w.h; my += 24) {
+          ctx.beginPath();
+          ctx.moveTo(w.x, my);
+          ctx.lineTo(w.x + w.w, my);
+          ctx.stroke();
+        }
+        ctx.fillStyle = biome.bush;
         ctx.fillRect(w.x, w.y, w.w, 12);
-        ctx.fillRect(w.x, w.y + w.h - 14, w.w * 0.6, 14);
+        ctx.fillRect(w.x, w.y + w.h - 14, w.w * 0.65, 14);
       }
     }
 
@@ -202,33 +378,32 @@ export class Renderer {
       ctx.fill();
     }
 
-    // 6. Bushes
+    // 6. Bushes (Hiding cover)
     for (const b of map.bushes) {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
       ctx.beginPath();
       ctx.arc(b.x + 3, b.y + 4, b.r, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = CONFIG.COLORS.BUSH;
+      ctx.fillStyle = biome.bush;
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = CONFIG.COLORS.BUSH_HIGHLIGHT;
+      ctx.fillStyle = biome.bushLight;
       ctx.beginPath();
-      ctx.arc(b.x - 4, b.y - 4, b.r * 0.55, 0, Math.PI * 2);
+      ctx.arc(b.x - 4, b.y - 4, b.r * 0.56, 0, Math.PI * 2);
       ctx.fill();
     }
 
     // 7. Guards & Lantern Vision Cones
-    // Radar Gadget: show guard patrol paths and warning indicators
     if (player.radarTimer > 0) {
       ctx.save();
       ctx.setLineDash([6, 6]);
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
       ctx.lineWidth = 2;
       for (const g of guards) {
         if (g.waypoints.length > 1) {
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.5)';
           ctx.beginPath();
           ctx.moveTo(g.waypoints[0].x, g.waypoints[0].y);
           for (let i = 1; i < g.waypoints.length; i++) {
@@ -237,27 +412,29 @@ export class Renderer {
           ctx.closePath();
           ctx.stroke();
         }
-        // Directional warning line from player to guard
         ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
         ctx.beginPath();
         ctx.moveTo(player.x, player.y);
         ctx.lineTo(g.x, g.y);
         ctx.stroke();
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
       }
       ctx.restore();
     }
 
     for (const g of guards) {
       if (showCones) {
-        const coneColor =
-          g.state === GUARD_STATE.ALERT
-            ? 'rgba(239, 68, 68, 0.22)'
-            : g.state === GUARD_STATE.SUSPICIOUS
-            ? 'rgba(234, 179, 8, 0.22)'
-            : 'rgba(250, 204, 21, 0.14)';
-
-        ctx.fillStyle = coneColor;
+        const coneGrad = ctx.createRadialGradient(g.x, g.y, 8, g.x, g.y, CONFIG.GUARD_VISION_RANGE);
+        if (g.state === GUARD_STATE.ALERT) {
+          coneGrad.addColorStop(0, 'rgba(239, 68, 68, 0.38)');
+          coneGrad.addColorStop(1, 'rgba(239, 68, 68, 0.05)');
+        } else if (g.state === GUARD_STATE.SUSPICIOUS || g.state === GUARD_STATE.SEARCH) {
+          coneGrad.addColorStop(0, 'rgba(234, 179, 8, 0.35)');
+          coneGrad.addColorStop(1, 'rgba(234, 179, 8, 0.05)');
+        } else {
+          coneGrad.addColorStop(0, 'rgba(254, 240, 138, 0.28)');
+          coneGrad.addColorStop(1, 'rgba(254, 240, 138, 0.03)');
+        }
+        ctx.fillStyle = coneGrad;
         ctx.beginPath();
         ctx.moveTo(g.x, g.y);
         ctx.arc(
@@ -271,41 +448,51 @@ export class Renderer {
         ctx.fill();
       }
 
-      // Guard shadow
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      // Guard shadow & armored body
+      ctx.save();
+      ctx.translate(g.x, g.y);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
       ctx.beginPath();
-      ctx.arc(g.x + 3, g.y + 4, g.radius, 0, Math.PI * 2);
+      ctx.arc(3, 4, g.radius, 0, Math.PI * 2);
       ctx.fill();
 
-      // Guard body
-      ctx.fillStyle =
+      ctx.rotate(g.angle);
+      const bodyCol =
         g.state === GUARD_STATE.ALERT
           ? CONFIG.COLORS.GUARD_ALERT
-          : g.state === GUARD_STATE.SUSPICIOUS
+          : g.state === GUARD_STATE.SUSPICIOUS || g.state === GUARD_STATE.SEARCH
           ? CONFIG.COLORS.GUARD_SUSPICIOUS
           : CONFIG.COLORS.GUARD_PATROL;
+
+      ctx.fillStyle = '#1f2937';
       ctx.beginPath();
-      ctx.arc(g.x, g.y, g.radius, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, g.radius * 0.72, g.radius * 1.02, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Guard visor/direction indicator
+      ctx.fillStyle = bodyCol;
+      ctx.beginPath();
+      ctx.arc(2, 0, g.radius * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Visor
       ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.arc(
-        g.x + Math.cos(g.angle) * (g.radius * 0.45),
-        g.y + Math.sin(g.angle) * (g.radius * 0.45),
-        4,
-        0,
-        Math.PI * 2
-      );
-      ctx.fill();
+      ctx.fillRect(6, -5, 4, 10);
+      ctx.restore();
 
-      // State indicator (? or !)
+      // Mini suspicion bar when > 0
+      if (g.suspicion > 0) {
+        const bw = 28;
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(g.x - bw / 2, g.y - 26, bw, 4);
+        ctx.fillStyle = g.state === GUARD_STATE.ALERT ? '#ef4444' : '#facc15';
+        ctx.fillRect(g.x - bw / 2, g.y - 26, bw * Math.min(1, g.suspicion / 100), 4);
+      }
+
       if (g.state === GUARD_STATE.ALERT || g.state === GUARD_STATE.SUSPICIOUS || g.state === GUARD_STATE.SEARCH) {
         ctx.fillStyle = g.state === GUARD_STATE.ALERT ? '#ef4444' : '#facc15';
         ctx.font = 'bold 15px Segoe UI, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(g.state === GUARD_STATE.ALERT ? '!' : '?', g.x, g.y - 20);
+        ctx.fillText(g.state === GUARD_STATE.ALERT ? '!' : '?', g.x, g.y - 30);
       }
     }
 
@@ -331,23 +518,36 @@ export class Renderer {
     }
     ctx.globalAlpha = 1;
 
-    // 9. Trees (Rendered above ground/characters for canopy depth)
+    // 9. Overhead Trees (rendered above ground/characters for canopy depth)
     for (const t of map.trees) {
       ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
       ctx.beginPath();
       ctx.arc(t.x + 6, t.y + 8, t.r, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = CONFIG.COLORS.TREE_CANOPY_DARK;
+      ctx.fillStyle = biome.canopyDark;
       ctx.beginPath();
       ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = CONFIG.COLORS.TREE_CANOPY_LIGHT;
+      ctx.fillStyle = biome.canopyLight;
       ctx.beginPath();
-      ctx.arc(t.x - 5, t.y - 5, t.r * 0.65, 0, Math.PI * 2);
+      ctx.arc(t.x - 5, t.y - 5, t.r * 0.64, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // 10. Ambient Fireflies / Leaves
+    for (const f of this.fireflies) {
+      const fx = (f.x + this.time * f.speed) % CONFIG.CANVAS_WIDTH;
+      const fy = f.y + Math.sin(this.time * 1.5 + f.phase) * 10;
+      const alpha = 0.25 + 0.35 * Math.sin(this.time * 3 + f.phase);
+      ctx.fillStyle = biome.firefly;
+      ctx.globalAlpha = Math.max(0.05, alpha);
+      ctx.beginPath();
+      ctx.arc(fx, fy, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
 
   drawPlayer(ctx, player) {
@@ -374,7 +574,6 @@ export class Renderer {
       ctx.globalAlpha = 0.45;
     }
 
-    // Active gadget auras
     if (player.speedBoostTimer > 0) {
       ctx.strokeStyle = 'rgba(52, 211, 153, 0.8)';
       ctx.lineWidth = 3;
@@ -390,7 +589,6 @@ export class Renderer {
       ctx.stroke();
     }
 
-    // Ground shadow
     ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
     ctx.beginPath();
     ctx.arc(2, 3, player.radius * scale, 0, Math.PI * 2);
@@ -413,7 +611,6 @@ export class Renderer {
     ctx.arc(swing * 0.8 + 2, 10, 3.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Shoulders / Cloak (Outfit color)
     const outfitColors = {
       default: [CONFIG.COLORS.PLAYER_CLOAK, CONFIG.COLORS.PLAYER],
       crimson: ['#991b1b', '#ef4444'],
@@ -422,7 +619,6 @@ export class Renderer {
     };
     const [cloakCol, hoodCol] = outfitColors[this.customization?.outfit] || outfitColors.default;
 
-    // Accessory: Scarf
     if (this.customization?.accessory === 'scarf') {
       ctx.fillStyle = '#facc15';
       ctx.fillRect(-14, -3, 12, 6);
@@ -433,13 +629,11 @@ export class Renderer {
     ctx.ellipse(0, 0, 8 + breathe * 0.3, 11 + breathe * 0.4, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Human Head / Hood
     ctx.fillStyle = hoodCol;
     ctx.beginPath();
     ctx.arc(2, 0, 6.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Hairstyles
     if (this.customization?.hairstyle === 'spiky') {
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
@@ -457,13 +651,11 @@ export class Renderer {
       ctx.fillRect(0, -5, 4, 10);
     }
 
-    // Face / Visor direction
     ctx.fillStyle = '#f1c27d';
     ctx.beginPath();
     ctx.arc(6, 0, 2.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Accessories: Mask / Goggles
     if (this.customization?.accessory === 'mask') {
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(5.5, -2.5, 2.5, 5);
