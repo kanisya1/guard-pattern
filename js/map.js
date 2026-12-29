@@ -103,7 +103,7 @@ const LEVELS = {
     ],
     collectibles: [
       { x: 180, y: 90, radius: 11, collected: false },
-      { x: 470, y: 300, radius: 11, collected: false },
+      { x: 535, y: 300, radius: 11, collected: false },
       { x: 840, y: 120, radius: 11, collected: false },
     ],
     walls: [
@@ -137,7 +137,7 @@ const LEVELS = {
       { x: 720, y: 220, r: 22 },
     ],
     guards: [
-      [{ x: 200, y: 140 }, { x: 200, y: 460 }],
+      [{ x: 230, y: 140 }, { x: 230, y: 460 }],
       [{ x: 380, y: 120 }, { x: 380, y: 480 }],
       [{ x: 550, y: 150 }, { x: 550, y: 450 }],
       [{ x: 740, y: 200 }, { x: 740, y: 400 }],
@@ -186,7 +186,7 @@ const LEVELS = {
       { x: 780, y: 140, r: 22 },
     ],
     guards: [
-      [{ x: 240, y: 450 }, { x: 720, y: 450 }],
+      [{ x: 290, y: 450 }, { x: 720, y: 450 }],
       [{ x: 220, y: 180 }, { x: 220, y: 310 }],
       [{ x: 460, y: 100 }, { x: 460, y: 300 }],
       [{ x: 720, y: 100 }, { x: 860, y: 280 }],
@@ -274,25 +274,28 @@ export class GameMap {
     this.collectibles = (data.collectibles || []).map((c) => ({ ...c }));
     this.keys = (data.keys || []).map((k) => ({ ...k }));
     this.doors = (data.doors || []).map((d) => ({ ...d }));
-    this.coins = (data.coins || []).map((coin) => ({ ...coin }));
-
-    // Generate default coin trail if a level doesn't specify custom coins
-    if (this.coins.length === 0) {
-      this.coins = this.pathways.slice(0, 4).map((p, idx) => ({
-        id: `L${levelId}-coin-${idx}`,
-        x: Math.round(p.x + p.w / 2),
-        y: Math.round(p.y + p.h / 2),
-        radius: 8,
-        value: 10,
-        collected: false,
-      }));
-    }
     this.walls = data.walls;
     this.rocks = data.rocks;
     this.pathways = data.pathways;
     this.trees = data.trees;
     this.bushes = data.bushes;
     this.guardWaypoints = data.guards;
+
+    this.coins = (data.coins || []).map((coin) => ({ ...coin }));
+    // Generate default coin trail if a level doesn't specify custom coins
+    if (this.coins.length === 0) {
+      this.coins = this.pathways
+        .slice(0, 4)
+        .map((p, idx) => ({
+          id: `L${levelId}-coin-${idx}`,
+          x: Math.round(p.x + p.w / 2),
+          y: Math.round(p.y + p.h / 2),
+          radius: 8,
+          value: 10,
+          collected: false,
+        }))
+        .filter((coin) => !this.collidesWithWall(coin.x, coin.y, coin.radius));
+    }
 
     this.grassPatches = [
       { x: 120, y: 180, r: 45 },
