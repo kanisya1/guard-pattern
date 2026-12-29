@@ -8,7 +8,7 @@ export class Renderer {
     this.time = 0;
   }
 
-  render(map, player, guards, decoys = [], customization = {}) {
+  render(map, player, guards, decoys = [], customization = {}, particles = [], showCones = true) {
     this.time += 0.016;
     this.customization = customization;
     const ctx = this.ctx;
@@ -249,25 +249,27 @@ export class Renderer {
     }
 
     for (const g of guards) {
-      const coneColor =
-        g.state === GUARD_STATE.ALERT
-          ? 'rgba(239, 68, 68, 0.22)'
-          : g.state === GUARD_STATE.SUSPICIOUS
-          ? 'rgba(234, 179, 8, 0.22)'
-          : 'rgba(250, 204, 21, 0.14)';
+      if (showCones) {
+        const coneColor =
+          g.state === GUARD_STATE.ALERT
+            ? 'rgba(239, 68, 68, 0.22)'
+            : g.state === GUARD_STATE.SUSPICIOUS
+            ? 'rgba(234, 179, 8, 0.22)'
+            : 'rgba(250, 204, 21, 0.14)';
 
-      ctx.fillStyle = coneColor;
-      ctx.beginPath();
-      ctx.moveTo(g.x, g.y);
-      ctx.arc(
-        g.x,
-        g.y,
-        CONFIG.GUARD_VISION_RANGE,
-        g.angle - CONFIG.GUARD_VISION_ANGLE / 2,
-        g.angle + CONFIG.GUARD_VISION_ANGLE / 2
-      );
-      ctx.closePath();
-      ctx.fill();
+        ctx.fillStyle = coneColor;
+        ctx.beginPath();
+        ctx.moveTo(g.x, g.y);
+        ctx.arc(
+          g.x,
+          g.y,
+          CONFIG.GUARD_VISION_RANGE,
+          g.angle - CONFIG.GUARD_VISION_ANGLE / 2,
+          g.angle + CONFIG.GUARD_VISION_ANGLE / 2
+        );
+        ctx.closePath();
+        ctx.fill();
+      }
 
       // Guard shadow
       ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
@@ -318,6 +320,16 @@ export class Renderer {
       ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
       ctx.stroke();
     }
+
+    // 8c. Lightweight Particles (dust & sparkles)
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
 
     // 9. Trees (Rendered above ground/characters for canopy depth)
     for (const t of map.trees) {

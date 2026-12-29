@@ -3,6 +3,7 @@ import { Guard, GUARD_STATE } from './guard.js';
 import { GameMap } from './map.js';
 import { Renderer } from './renderer.js';
 import { loadSave, saveGame, resetSave } from './storage.js';
+import { sound } from './audio.js';
 
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
@@ -83,12 +84,14 @@ const settingDifficultyEl = document.getElementById('setting-difficulty');
 settingConesEl.checked = saveData.settings.showCones;
 settingSfxEl.checked = saveData.settings.sfx;
 settingDifficultyEl.value = saveData.settings.difficulty;
+sound.enabled = saveData.settings.sfx;
 
 [settingConesEl, settingSfxEl, settingDifficultyEl].forEach((el) => {
   el.addEventListener('change', () => {
     saveData.settings.showCones = settingConesEl.checked;
     saveData.settings.sfx = settingSfxEl.checked;
     saveData.settings.difficulty = settingDifficultyEl.value;
+    sound.enabled = settingSfxEl.checked;
     persistAll();
   });
 });
@@ -298,7 +301,27 @@ let map = new GameMap();
 let player = new Player(80, 520);
 let guards = [];
 let decoys = [];
+let particles = [];
+let stepTimer = 0;
+let wasInAlert = false;
 const renderer = new Renderer(ctx);
+
+function spawnBurst(x, y, color, count = 8) {
+  if (particles.length > 60) return;
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+    const speed = 35 + Math.random() * 65;
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: 2.5 + Math.random() * 2,
+      alpha: 0.9,
+      color,
+    });
+  }
+}
 
 function showPanel(panelId) {
   panels.forEach((p) => p.classList.add('hidden'));
@@ -311,6 +334,8 @@ function startGame(level = 1) {
   player = new Player(map.spawn.x, map.spawn.y);
   guards = map.guardWaypoints.map((wp) => new Guard(wp));
   decoys = [];
+  particles = [];
+  wasInAlert = false;
   timeRemaining = map.timeLimit;
   isPaused = false;
   isEnded = false;
@@ -363,6 +388,7 @@ function throwDecoy() {
   const dx = player.x + Math.cos(player.angle) * dist;
   const dy = player.y + Math.sin(player.angle) * dist;
   decoys.push({ x: dx, y: dy, radius: 10, maxRadius: 120, alpha: 0.9 });
+  sound.playDecoy();
   for (const guard of guards) {
     guard.hearStimulus(dx, dy, 170);
   }
@@ -492,6 +518,17 @@ function gameLoop(now) {
 
     player.update(dt, keys, map);
 
+    // Footstep sound & sprint dust particles
+    if (player.state === PLAYER_STATE.WALK || player.state === PLAYER_STATE.RUN) {
+      stepTimer -= dt;
+      if (stepTimer <= 0) {
+        const sprinting = player.state === PLAYER_STATE.RUN;
+        sound.playStep(sprinting);
+        stepTimer = sprinting ? 0.22 : 0.36;
+        if (sprinting) spawnBurst(player.x, player.y, 'rgba(214, 198, 173, 0.7)', 3);
+      }
+    }
+
     const speedMult = Number(document.getElementById('setting-difficulty').value) || 1;
     let highestState = GUARD_STATE.PATROL;
 
@@ -508,9 +545,12 @@ function gameLoop(now) {
           Math.hypot(guard.x - player.x, guard.y - player.y) < guard.radius + player.radius
         ) {
           player.lives -= 1;
+          sound.playHit();
+          spawnBurst(player.x, player.y, '#ef4444', 12);
           updateLivesHUD();
 
           if (player.lives <= 0) {
+            sound.playGameOver();
             alertStatusEl.textContent = 'GAME OVER!';
             alertMeterFillEl.style.width = '100%';
             alertMeterFillEl.style.backgroundColor = '#ef4444';
@@ -528,6 +568,11 @@ function gameLoop(now) {
         highestState = GUARD_STATE.SUSPICIOUS;
       }
     }
+
+    if (highestState === GUARD_STATE.ALERT && !wasInAlert) {
+      sound.playAlert();
+    }
+    wasInAlert = highestState === GUARD_STATE.ALERT;
 
     if (isRunning) {
       const maxSuspicion = guards.reduce((max, g) => Math.max(max, g.suspicion), 0);
@@ -563,6 +608,8 @@ function gameLoop(now) {
     for (const coin of map.coins) {
       if (!coin.collected && Math.hypot(player.x - coin.x, player.y - coin.y) < player.radius + coin.radius) {
         coin.collected = true;
+        sound.playCoin();
+        spawnBurst(coin.x, coin.y, '#facc15', 8);
         awardCoinsOnce(coin.id, coin.value);
       }
     }
@@ -572,6 +619,8 @@ function gameLoop(now) {
       const k = map.keys[i];
       if (!k.collected && Math.hypot(player.x - k.x, player.y - k.y) < player.radius + k.radius) {
         k.collected = true;
+        sound.playPickup();
+        spawnBurst(k.x, k.y, '#facc15', 10);
         map.doors.forEach((d) => (d.open = true));
         const earned = awardCoinsOnce(`L${currentLevel}-key-${i}`, 25);
         objectiveStatusEl.textContent = earned
@@ -630,6 +679,8 @@ function gameLoop(now) {
       Math.hypot(player.x - map.extraction.x, player.y - map.extraction.y) < player.radius + map.extraction.radius
     ) {
       const earned = awardCoinsOnce(`L${currentLevel}-complete`, 100);
+      sound.playVictory();
+      spawnBurst(player.x, player.y, '#34d399', 16);
       completedLevels.add(currentLevel);
       if (currentLevel >= unlockedLevel && currentLevel < 5) {
         unlockedLevel = currentLevel + 1;
@@ -643,7 +694,16 @@ function gameLoop(now) {
       );
     }
 
-    renderer.render(map, player, guards, decoys, shopState.equipped);
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.alpha -= 1.8 * dt;
+      if (p.alpha <= 0) particles.splice(i, 1);
+    }
+
+    renderer.render(map, player, guards, decoys, shopState.equipped, particles, settingConesEl.checked);
   }
 
   requestAnimationFrame(gameLoop);
