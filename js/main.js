@@ -12,6 +12,7 @@ const panels = document.querySelectorAll('.menu-panel');
 
 const objectiveStatusEl = document.getElementById('objective-status');
 const alertStatusEl = document.getElementById('alert-status');
+const alertMeterFillEl = document.getElementById('alert-meter-fill');
 const decoyCountEl = document.getElementById('decoy-count');
 
 let isRunning = false;
@@ -145,11 +146,22 @@ function gameLoop(now) {
     }
 
     if (isRunning) {
+      const maxSuspicion = guards.reduce((max, g) => Math.max(max, g.suspicion), 0);
+      alertMeterFillEl.style.width = `${Math.round(maxSuspicion)}%`;
+      alertMeterFillEl.style.backgroundColor =
+        highestState === GUARD_STATE.ALERT
+          ? '#ef4444'
+          : maxSuspicion > 25
+          ? '#eab308'
+          : '#22c55e';
+
       alertStatusEl.textContent =
         highestState === GUARD_STATE.ALERT
           ? 'ALERT!'
           : highestState === GUARD_STATE.SUSPICIOUS
-          ? 'SUSPICIOUS'
+          ? 'WARNING!'
+          : player.isHiding
+          ? 'HIDDEN'
           : 'UNDETECTED';
     }
 

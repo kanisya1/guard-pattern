@@ -79,9 +79,10 @@ export class Player {
       this.angle += diff * Math.min(1, 12 * dt);
     }
 
-    // Check if inside a bush for hiding
+    // Check if inside a bush or under a tree canopy for hiding
     const inBush = map.bushes.some((b) => Math.hypot(this.x - b.x, this.y - b.y) < b.r + 4);
-    this.isHiding = inBush && (isCrouching || currentSpeed < 15);
+    const inTree = map.trees.some((t) => Math.hypot(this.x - t.x, this.y - t.y) < t.r);
+    this.isHiding = (inBush || inTree) && (isCrouching || currentSpeed < 15);
 
     // Determine animation state
     if (this.isHiding) {

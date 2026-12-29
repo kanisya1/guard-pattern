@@ -129,6 +129,25 @@ body {
   background-color: #29402e;
 }
 
+#alert-meter-bg {
+  display: inline-block;
+  width: 90px;
+  height: 10px;
+  background-color: #0b140d;
+  border: 1px solid #35523b;
+  border-radius: 5px;
+  margin-left: 8px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+#alert-meter-fill {
+  width: 0%;
+  height: 100%;
+  background-color: #22c55e;
+  transition: width 0.08s linear, background-color 0.15s;
+}
+
 #game-container {
   display: flex;
   flex-direction: column;

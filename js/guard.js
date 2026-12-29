@@ -27,9 +27,13 @@ export class Guard {
     const dy = player.y - this.y;
     const dist = Math.hypot(dx, dy);
 
-    // Hiding in bush drastically reduces detection range
-    const effectiveRange = player.isHiding ? 35 : CONFIG.GUARD_VISION_RANGE;
-    if (dist > effectiveRange) return false;
+    // Hidden players in bushes/trees cannot be spotted by patrolling/searching guards
+    if (player.isHiding) {
+      if (this.state === GUARD_STATE.ALERT && dist < 24) return true;
+      return false;
+    }
+
+    if (dist > CONFIG.GUARD_VISION_RANGE) return false;
 
     const angleToPlayer = Math.atan2(dy, dx);
     let diff = angleToPlayer - this.angle;
