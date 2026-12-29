@@ -67,6 +67,27 @@ export class Renderer {
       }
     }
 
+    // 2c. Gates & Switches
+    for (const g of map.gates) {
+      if (!g.open) {
+        ctx.fillStyle = '#991b1b';
+        ctx.fillRect(g.x, g.y, g.w, g.h);
+        ctx.strokeStyle = '#fca5a5';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(g.x, g.y, g.w, g.h);
+      }
+    }
+
+    for (const s of map.switches) {
+      ctx.fillStyle = s.activated ? '#22c55e' : '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
     // 3. Extraction Zone (Moonlit Portal)
     const pulse = 1 + Math.sin(this.time * 3) * 0.08;
     ctx.strokeStyle = CONFIG.COLORS.EXTRACTION;

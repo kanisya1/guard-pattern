@@ -38,7 +38,7 @@ const LEVELS = {
     ],
   },
   2: {
-    name: 'Mossy Ruins',
+    name: 'River Crossing',
     spawn: { x: 80, y: 520 },
     objective: { x: 860, y: 100 },
     extraction: { x: 80, y: 520 },
@@ -47,6 +47,8 @@ const LEVELS = {
       { x: 220, y: 270, w: 65, h: 80 },
       { x: 720, y: 270, w: 65, h: 80 },
     ],
+    gates: [{ x: 720, y: 200, w: 65, h: 18, open: false }],
+    switches: [{ x: 120, y: 150, radius: 14, activated: false }],
     walls: [
       { x: 140, y: 100, w: 45, h: 140, type: 'ruin' },
       { x: 420, y: 120, w: 180, h: 40, type: 'log' },
@@ -241,6 +243,8 @@ export class GameMap {
     this.spawn = { ...data.spawn };
     this.rivers = data.rivers;
     this.bridges = data.bridges;
+    this.gates = (data.gates || []).map((g) => ({ ...g }));
+    this.switches = (data.switches || []).map((s) => ({ ...s }));
     this.walls = data.walls;
     this.rocks = data.rocks;
     this.pathways = data.pathways;
@@ -271,6 +275,15 @@ export class GameMap {
       return Math.hypot(cx - closestX, cy - closestY) < r;
     });
     if (hitWall) return true;
+
+    // Closed Gates
+    const hitGate = this.gates.some((g) => {
+      if (g.open) return false;
+      const closestX = Math.max(g.x, Math.min(cx, g.x + g.w));
+      const closestY = Math.max(g.y, Math.min(cy, g.y + g.h));
+      return Math.hypot(cx - closestX, cy - closestY) < r;
+    });
+    if (hitGate) return true;
 
     // Rocks
     const hitRock = this.rocks.some((rock) => Math.hypot(cx - rock.x, cy - rock.y) < r + rock.r - 2);

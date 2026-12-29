@@ -176,6 +176,15 @@ function gameLoop(now) {
       if (d.alpha <= 0) decoys.splice(i, 1);
     }
 
+    // Switch & Gate interaction
+    for (const sw of map.switches) {
+      if (!sw.activated && Math.hypot(player.x - sw.x, player.y - sw.y) < player.radius + sw.radius) {
+        sw.activated = true;
+        map.gates.forEach((g) => (g.open = true));
+        objectiveStatusEl.textContent = 'Gate Opened! Collect Forest Relic';
+      }
+    }
+
     // Objective collection
     if (
       !map.objective.collected &&
