@@ -249,6 +249,7 @@ function startGame(level = 1) {
   alertStatusEl.textContent = 'UNDETECTED';
   alertMeterFillEl.style.width = '0%';
   decoyCountEl.textContent = player.decoys;
+  updateGadgetHUD();
   updateLivesHUD();
   updateTimerHUD();
 
@@ -256,6 +257,28 @@ function startGame(level = 1) {
   gameContainer.classList.remove('hidden');
   isRunning = true;
   lastTime = performance.now();
+}
+
+function updateGadgetHUD() {
+  document.getElementById('count-invis').textContent = player.gadgets.invis;
+  document.getElementById('count-boost').textContent = player.gadgets.boost;
+  document.getElementById('count-radar').textContent = player.gadgets.radar;
+}
+
+function useGadget(type) {
+  if (!isRunning || player.gadgets[type] <= 0) return;
+  player.gadgets[type] -= 1;
+  if (type === 'invis') {
+    player.invisTimer = 5.0;
+    objectiveStatusEl.textContent = 'Invisibility Cloak active (5s)!';
+  } else if (type === 'boost') {
+    player.speedBoostTimer = 5.0;
+    objectiveStatusEl.textContent = 'Speed Boost active (5s, silent sprint)!';
+  } else if (type === 'radar') {
+    player.radarTimer = 8.0;
+    objectiveStatusEl.textContent = 'Guard Radar active (8s)!';
+  }
+  updateGadgetHUD();
 }
 
 function throwDecoy() {
@@ -318,6 +341,12 @@ window.addEventListener('keydown', (e) => {
     togglePause();
   } else if (e.code === 'KeyE' && isRunning) {
     throwDecoy();
+  } else if (e.code === 'Digit1' && isRunning) {
+    useGadget('invis');
+  } else if (e.code === 'Digit2' && isRunning) {
+    useGadget('boost');
+  } else if (e.code === 'Digit3' && isRunning) {
+    useGadget('radar');
   } else if (e.code === 'KeyR' && !gameContainer.classList.contains('hidden')) {
     startGame(currentLevel);
   }
@@ -347,6 +376,9 @@ document.querySelectorAll('.touch-btn[data-key]').forEach((btn) => {
 });
 
 document.getElementById('touch-decoy').addEventListener('click', throwDecoy);
+document.getElementById('btn-gadget-invis').addEventListener('click', () => useGadget('invis'));
+document.getElementById('btn-gadget-boost').addEventListener('click', () => useGadget('boost'));
+document.getElementById('btn-gadget-radar').addEventListener('click', () => useGadget('radar'));
 
 let lastTime = performance.now();
 function gameLoop(now) {
@@ -371,7 +403,7 @@ function gameLoop(now) {
     let highestState = GUARD_STATE.PATROL;
 
     for (const guard of guards) {
-      if (player.state === PLAYER_STATE.RUN) {
+      if (player.state === PLAYER_STATE.RUN && player.speedBoostTimer <= 0) {
         guard.hearStimulus(player.x, player.y, 120);
       }
       guard.update(dt, player, map, speedMult);

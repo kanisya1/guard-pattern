@@ -27,7 +27,8 @@ export class Guard {
     const dy = player.y - this.y;
     const dist = Math.hypot(dx, dy);
 
-    // Hidden players in bushes/trees cannot be spotted by patrolling/searching guards
+    // Invisible players (gadget) or hidden players in bushes/trees cannot be spotted
+    if (player.invisTimer > 0) return false;
     if (player.isHiding) {
       if (this.state === GUARD_STATE.ALERT && dist < 24) return true;
       return false;

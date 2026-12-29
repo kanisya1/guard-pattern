@@ -221,6 +221,33 @@ export class Renderer {
     }
 
     // 7. Guards & Lantern Vision Cones
+    // Radar Gadget: show guard patrol paths and warning indicators
+    if (player.radarTimer > 0) {
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+      ctx.lineWidth = 2;
+      for (const g of guards) {
+        if (g.waypoints.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(g.waypoints[0].x, g.waypoints[0].y);
+          for (let i = 1; i < g.waypoints.length; i++) {
+            ctx.lineTo(g.waypoints[i].x, g.waypoints[i].y);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+        // Directional warning line from player to guard
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(player.x, player.y);
+        ctx.lineTo(g.x, g.y);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+      }
+      ctx.restore();
+    }
+
     for (const g of guards) {
       const coneColor =
         g.state === GUARD_STATE.ALERT
@@ -329,8 +356,26 @@ export class Renderer {
     ctx.translate(player.x, player.y);
     if (player.invulnerableTimer > 0 && Math.floor(player.invulnerableTimer * 10) % 2 === 0) {
       ctx.globalAlpha = 0.35;
+    } else if (player.invisTimer > 0) {
+      ctx.globalAlpha = 0.25;
     } else if (isHide) {
       ctx.globalAlpha = 0.45;
+    }
+
+    // Active gadget auras
+    if (player.speedBoostTimer > 0) {
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.8)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, player.radius + 6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (player.invisTimer > 0) {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, player.radius + 5, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
     // Ground shadow

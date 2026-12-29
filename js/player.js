@@ -20,6 +20,10 @@ export class Player {
     this.lives = 3;
     this.maxLives = 3;
     this.invulnerableTimer = 0;
+    this.gadgets = { invis: 2, boost: 2, radar: 2 };
+    this.invisTimer = 0;
+    this.speedBoostTimer = 0;
+    this.radarTimer = 0;
     this.hasObjective = false;
     this.state = PLAYER_STATE.IDLE;
     this.animTime = 0;
@@ -40,6 +44,9 @@ export class Player {
     if (this.invulnerableTimer > 0) {
       this.invulnerableTimer = Math.max(0, this.invulnerableTimer - dt);
     }
+    if (this.invisTimer > 0) this.invisTimer = Math.max(0, this.invisTimer - dt);
+    if (this.speedBoostTimer > 0) this.speedBoostTimer = Math.max(0, this.speedBoostTimer - dt);
+    if (this.radarTimer > 0) this.radarTimer = Math.max(0, this.radarTimer - dt);
     let dx = 0;
     let dy = 0;
     if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
@@ -57,11 +64,12 @@ export class Player {
     const isCrouching = keys['KeyC'] || keys['ControlLeft'] || keys['ControlRight'];
     const isSprinting = !isCrouching && (keys['ShiftLeft'] || keys['ShiftRight']);
 
-    const targetSpeed = isCrouching
+    const baseSpeed = isCrouching
       ? CONFIG.PLAYER_CROUCH_SPEED
       : isSprinting
       ? CONFIG.PLAYER_SPRINT_SPEED
       : CONFIG.PLAYER_SPEED;
+    const targetSpeed = this.speedBoostTimer > 0 ? baseSpeed * 1.45 : baseSpeed;
 
     // Smooth acceleration / deceleration
     const targetVx = dx * targetSpeed;
