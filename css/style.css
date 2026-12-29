@@ -199,6 +199,8 @@ body {
   border: 1px solid #35523b;
   border-radius: 6px;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color 0.15s, transform 0.1s;
 }
 
@@ -247,6 +249,13 @@ body {
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hud-btn span,
+.touch-btn span {
+  pointer-events: none;
 }
 
 .hud-btn:hover {

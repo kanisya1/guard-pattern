@@ -197,6 +197,14 @@
     </footer>
   </div>
 
+  <script>
+    if (window.location.protocol === 'file:') {
+      const warn = document.createElement('div');
+      warn.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#991b1b;color:#fff;padding:12px 16px;text-align:center;font:600 14px Segoe UI,sans-serif;';
+      warn.innerHTML = 'This game uses ES modules and cannot run from file:// — please run <code>python -m http.server 8000</code> in this folder and open <strong>http://localhost:8000</strong> so all buttons work.';
+      document.body.appendChild(warn);
+    }
+  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
