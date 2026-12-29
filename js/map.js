@@ -2,7 +2,7 @@ import { CONFIG } from './config.js';
 
 const LEVELS = {
   1: {
-    name: 'Whispering Woods',
+    name: 'Forest Training',
     spawn: { x: 80, y: 520 },
     objective: { x: 845, y: 125 },
     extraction: { x: 80, y: 520 },
@@ -28,14 +28,13 @@ const LEVELS = {
       { x: 880, y: 520, r: 38 },
     ],
     bushes: [
-      { x: 150, y: 420, r: 22 },
-      { x: 360, y: 220, r: 22 },
-      { x: 610, y: 220, r: 22 },
-      { x: 780, y: 220, r: 20 },
+      { x: 150, y: 420, r: 24 },
+      { x: 360, y: 220, r: 24 },
+      { x: 610, y: 220, r: 24 },
+      { x: 780, y: 220, r: 22 },
     ],
     guards: [
-      [{ x: 320, y: 120 }, { x: 320, y: 460 }],
-      [{ x: 580, y: 380 }, { x: 820, y: 380 }],
+      [{ x: 580, y: 160 }, { x: 580, y: 420 }],
     ],
   },
   2: {

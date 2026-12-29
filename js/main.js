@@ -35,7 +35,10 @@ function startGame(level = 1) {
   guards = map.guardWaypoints.map((wp) => new Guard(wp));
   decoys = [];
 
-  objectiveStatusEl.textContent = `${map.levelName}: Collect Forest Relic`;
+  objectiveStatusEl.textContent =
+    level === 1
+      ? 'Training: Move (WASD), Hide in Bush (C), Collect Relic!'
+      : `${map.levelName}: Collect Forest Relic`;
   alertStatusEl.textContent = 'UNDETECTED';
   decoyCountEl.textContent = player.decoys;
 
