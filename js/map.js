@@ -193,7 +193,7 @@ const LEVELS = {
     ],
   },
   5: {
-    name: 'Shadow Sanctum',
+    name: 'Final Stealth Mission',
     spawn: { x: 80, y: 300 },
     objective: { x: 870, y: 300 },
     extraction: { x: 80, y: 300 },
@@ -206,6 +206,17 @@ const LEVELS = {
       { x: 230, y: 140, w: 70, h: 55 },
       { x: 470, y: 420, w: 70, h: 55 },
       { x: 710, y: 160, w: 70, h: 55 },
+    ],
+    keys: [{ x: 160, y: 490, radius: 11, collected: false }],
+    doors: [{ x: 360, y: 145, w: 20, h: 45, open: false }],
+    switches: [
+      { x: 410, y: 490, radius: 14, activated: false },
+      { x: 640, y: 110, radius: 14, activated: false },
+    ],
+    gates: [{ x: 845, y: 240, w: 45, h: 18, open: false }],
+    collectibles: [
+      { x: 330, y: 90, radius: 11, collected: false },
+      { x: 640, y: 520, radius: 11, collected: false },
     ],
     walls: [
       { x: 360, y: 200, w: 40, h: 200, type: 'ruin' },
