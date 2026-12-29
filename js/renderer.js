@@ -1,5 +1,6 @@
 import { CONFIG } from './config.js';
 import { GUARD_STATE } from './guard.js';
+import { PLAYER_STATE } from './player.js';
 
 export class Renderer {
   constructor(ctx) {
@@ -145,21 +146,8 @@ export class Renderer {
       ctx.fill();
     }
 
-    // 8. Player (Hooded Forest Ranger)
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-    ctx.beginPath();
-    ctx.arc(player.x + 2, player.y + 3, player.radius, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = CONFIG.COLORS.PLAYER_CLOAK;
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = CONFIG.COLORS.PLAYER;
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, player.radius * 0.6, 0, Math.PI * 2);
-    ctx.fill();
+    // 8. Player (Animated Human Forest Ranger)
+    this.drawPlayer(ctx, player);
 
     // 9. Trees (Rendered above ground/characters for canopy depth)
     for (const t of map.trees) {
