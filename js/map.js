@@ -83,7 +83,7 @@ const LEVELS = {
     ],
   },
   3: {
-    name: 'Twin Rivers',
+    name: 'Lost Treasure',
     spawn: { x: 70, y: 300 },
     objective: { x: 880, y: 300 },
     extraction: { x: 70, y: 300 },
@@ -95,6 +95,16 @@ const LEVELS = {
       { x: 270, y: 120, w: 75, h: 55 },
       { x: 270, y: 440, w: 75, h: 55 },
       { x: 610, y: 270, w: 75, h: 60 },
+    ],
+    gates: [{ x: 760, y: 260, w: 20, h: 80, open: false }],
+    switches: [
+      { x: 470, y: 110, radius: 14, activated: false },
+      { x: 470, y: 490, radius: 14, activated: false },
+    ],
+    collectibles: [
+      { x: 180, y: 90, radius: 11, collected: false },
+      { x: 470, y: 300, radius: 11, collected: false },
+      { x: 840, y: 120, radius: 11, collected: false },
     ],
     walls: [
       { x: 450, y: 180, w: 45, h: 240, type: 'ruin' },
@@ -245,6 +255,7 @@ export class GameMap {
     this.bridges = data.bridges;
     this.gates = (data.gates || []).map((g) => ({ ...g }));
     this.switches = (data.switches || []).map((s) => ({ ...s }));
+    this.collectibles = (data.collectibles || []).map((c) => ({ ...c }));
     this.walls = data.walls;
     this.rocks = data.rocks;
     this.pathways = data.pathways;

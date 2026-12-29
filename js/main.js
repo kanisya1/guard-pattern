@@ -176,12 +176,27 @@ function gameLoop(now) {
       if (d.alpha <= 0) decoys.splice(i, 1);
     }
 
-    // Switch & Gate interaction
+    // Switch & Gate interaction (all switches must be activated)
     for (const sw of map.switches) {
       if (!sw.activated && Math.hypot(player.x - sw.x, player.y - sw.y) < player.radius + sw.radius) {
         sw.activated = true;
-        map.gates.forEach((g) => (g.open = true));
-        objectiveStatusEl.textContent = 'Gate Opened! Collect Forest Relic';
+        const allActivated = map.switches.every((s) => s.activated);
+        if (allActivated) {
+          map.gates.forEach((g) => (g.open = true));
+          objectiveStatusEl.textContent = 'Vault Gate Opened! Collect Relic & Treasures';
+        } else {
+          const remaining = map.switches.filter((s) => !s.activated).length;
+          objectiveStatusEl.textContent = `Switch Activated! (${remaining} more to open gate)`;
+        }
+      }
+    }
+
+    // Treasure Collectibles
+    for (const c of map.collectibles) {
+      if (!c.collected && Math.hypot(player.x - c.x, player.y - c.y) < player.radius + c.radius) {
+        c.collected = true;
+        const collectedCount = map.collectibles.filter((item) => item.collected).length;
+        objectiveStatusEl.textContent = `Treasure Found (${collectedCount}/${map.collectibles.length})`;
       }
     }
 
@@ -192,12 +207,17 @@ function gameLoop(now) {
     ) {
       map.objective.collected = true;
       player.hasObjective = true;
-      objectiveStatusEl.textContent = 'Relic Collected! Reach Extraction Portal';
+      const allTreasures = map.collectibles.every((c) => c.collected);
+      objectiveStatusEl.textContent = allTreasures
+        ? 'Relic & Treasures Collected! Reach Extraction Portal'
+        : 'Relic Collected! Find remaining Treasures';
     }
 
-    // Extraction check
+    // Extraction check (requires Relic + all Treasures)
+    const allTreasures = map.collectibles.every((c) => c.collected);
     if (
       player.hasObjective &&
+      allTreasures &&
       Math.hypot(player.x - map.extraction.x, player.y - map.extraction.y) < player.radius + map.extraction.radius
     ) {
       objectiveStatusEl.textContent = 'MISSION COMPLETE! (Press R to Replay)';

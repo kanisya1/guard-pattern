@@ -112,6 +112,19 @@ export class Renderer {
       ctx.fill();
     }
 
+    // 4b. Treasure Collectibles
+    for (const c of map.collectibles) {
+      if (!c.collected) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+
     // 5. Obstacles (Mossy Ruins & Fallen Logs)
     for (const w of map.walls) {
       // Drop shadow
