@@ -86,15 +86,31 @@
   <div id="game-container" class="hidden">
     <header id="hud">
       <div class="hud-item">Lives: <span id="lives-display">❤️❤️❤️</span></div>
+      <div class="hud-item">Time: <span id="timer-display">01:30</span></div>
       <div class="hud-item">Objective: <span id="objective-status">Infiltrate &amp; Collect Data Core</span></div>
       <div class="hud-item">
         Status: <span id="alert-status">UNDETECTED</span>
         <div id="alert-meter-bg"><div id="alert-meter-fill"></div></div>
       </div>
       <div class="hud-item">Decoys: <span id="decoy-count">3</span></div>
+      <button id="btn-pause-ingame" class="hud-btn">Pause (P)</button>
       <button id="btn-restart-ingame" class="hud-btn">Restart (R)</button>
-      <button id="btn-menu-ingame" class="hud-btn">Menu (Esc)</button>
+      <button id="btn-menu-ingame" class="hud-btn">Menu</button>
     </header>
+
+    <!-- Pause / Game Over / Mission Complete Overlay -->
+    <div id="status-overlay" class="hidden">
+      <div class="menu-panel">
+        <h2 id="status-title">PAUSED</h2>
+        <p id="status-message" class="game-subtitle"></p>
+        <div class="menu-buttons">
+          <button id="btn-status-resume" class="menu-btn primary">Resume</button>
+          <button id="btn-status-next" class="menu-btn primary hidden">Next Level</button>
+          <button id="btn-status-restart" class="menu-btn">Restart Level</button>
+          <button id="btn-status-menu" class="menu-btn">Main Menu</button>
+        </div>
+      </div>
+    </div>
 
     <canvas id="game-canvas" width="960" height="600"></canvas>
 

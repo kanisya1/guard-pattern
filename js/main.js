@@ -15,6 +15,53 @@ const alertStatusEl = document.getElementById('alert-status');
 const alertMeterFillEl = document.getElementById('alert-meter-fill');
 const decoyCountEl = document.getElementById('decoy-count');
 const livesDisplayEl = document.getElementById('lives-display');
+const timerDisplayEl = document.getElementById('timer-display');
+const statusOverlay = document.getElementById('status-overlay');
+const statusTitleEl = document.getElementById('status-title');
+const statusMessageEl = document.getElementById('status-message');
+const btnStatusResume = document.getElementById('btn-status-resume');
+const btnStatusNext = document.getElementById('btn-status-next');
+
+function formatTime(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const mins = String(Math.floor(s / 60)).padStart(2, '0');
+  const rem = String(s % 60).padStart(2, '0');
+  return `${mins}:${rem}`;
+}
+
+function updateTimerHUD() {
+  timerDisplayEl.textContent = formatTime(timeRemaining);
+  timerDisplayEl.classList.toggle('warning', timeRemaining <= 30 && timeRemaining > 15);
+  timerDisplayEl.classList.toggle('danger', timeRemaining <= 15);
+}
+
+function showStatusOverlay(mode, message = '') {
+  isPaused = mode === 'paused';
+  isRunning = false;
+  isEnded = mode === 'gameover' || mode === 'victory';
+
+  statusTitleEl.textContent =
+    mode === 'paused' ? 'PAUSED' : mode === 'victory' ? 'MISSION COMPLETE!' : 'GAME OVER';
+  statusTitleEl.style.color =
+    mode === 'victory' ? '#34d399' : mode === 'gameover' ? '#ef4444' : '#facc15';
+  statusMessageEl.textContent = message;
+
+  btnStatusResume.classList.toggle('hidden', mode !== 'paused');
+  btnStatusNext.classList.toggle('hidden', mode !== 'victory' || currentLevel >= 5);
+  statusOverlay.classList.remove('hidden');
+}
+
+function togglePause() {
+  if (isEnded || !gameContainer || gameContainer.classList.contains('hidden')) return;
+  if (isPaused) {
+    isPaused = false;
+    isRunning = true;
+    statusOverlay.classList.add('hidden');
+    lastTime = performance.now();
+  } else if (isRunning) {
+    showStatusOverlay('paused', `Level ${currentLevel}: ${map.levelName}`);
+  }
+}
 
 function updateLivesHUD() {
   const full = '❤️'.repeat(Math.max(0, player.lives));
@@ -23,6 +70,9 @@ function updateLivesHUD() {
 }
 
 let isRunning = false;
+let isPaused = false;
+let isEnded = false;
+let timeRemaining = 90;
 let currentLevel = 1;
 let map = new GameMap();
 let player = new Player(80, 520);
@@ -41,6 +91,10 @@ function startGame(level = 1) {
   player = new Player(map.spawn.x, map.spawn.y);
   guards = map.guardWaypoints.map((wp) => new Guard(wp));
   decoys = [];
+  timeRemaining = map.timeLimit;
+  isPaused = false;
+  isEnded = false;
+  statusOverlay.classList.add('hidden');
 
   objectiveStatusEl.textContent =
     level === 1
@@ -50,10 +104,12 @@ function startGame(level = 1) {
   alertMeterFillEl.style.width = '0%';
   decoyCountEl.textContent = player.decoys;
   updateLivesHUD();
+  updateTimerHUD();
 
   menuOverlay.classList.add('hidden');
   gameContainer.classList.remove('hidden');
   isRunning = true;
+  lastTime = performance.now();
 }
 
 function throwDecoy() {
@@ -71,6 +127,9 @@ function throwDecoy() {
 
 function returnToMenu() {
   isRunning = false;
+  isPaused = false;
+  isEnded = false;
+  statusOverlay.classList.add('hidden');
   gameContainer.classList.add('hidden');
   menuOverlay.classList.remove('hidden');
   showPanel('main-menu');
@@ -83,7 +142,12 @@ document.getElementById('btn-instructions').addEventListener('click', () => show
 document.getElementById('btn-settings').addEventListener('click', () => showPanel('settings-screen'));
 document.getElementById('btn-credits').addEventListener('click', () => showPanel('credits-screen'));
 document.getElementById('btn-menu-ingame').addEventListener('click', returnToMenu);
+document.getElementById('btn-pause-ingame').addEventListener('click', togglePause);
 document.getElementById('btn-restart-ingame').addEventListener('click', () => startGame(currentLevel));
+document.getElementById('btn-status-resume').addEventListener('click', togglePause);
+document.getElementById('btn-status-next').addEventListener('click', () => startGame(Math.min(5, currentLevel + 1)));
+document.getElementById('btn-status-restart').addEventListener('click', () => startGame(currentLevel));
+document.getElementById('btn-status-menu').addEventListener('click', returnToMenu);
 
 document.querySelectorAll('.back-btn').forEach((btn) => {
   btn.addEventListener('click', () => showPanel(btn.dataset.target));
@@ -96,8 +160,8 @@ document.querySelectorAll('.level-btn').forEach((btn) => {
 const keys = {};
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
-  if (e.code === 'Escape' && isRunning) {
-    returnToMenu();
+  if ((e.code === 'Escape' || e.code === 'KeyP') && !gameContainer.classList.contains('hidden') && !isEnded) {
+    togglePause();
   } else if (e.code === 'KeyE' && isRunning) {
     throwDecoy();
   } else if (e.code === 'KeyR' && !gameContainer.classList.contains('hidden')) {
@@ -136,6 +200,17 @@ function gameLoop(now) {
   lastTime = now;
 
   if (isRunning) {
+    // Countdown timer
+    timeRemaining -= dt;
+    updateTimerHUD();
+    if (timeRemaining <= 0) {
+      timeRemaining = 0;
+      updateTimerHUD();
+      showStatusOverlay('gameover', "Time's up! You ran out of time.");
+      requestAnimationFrame(gameLoop);
+      return;
+    }
+
     player.update(dt, keys, map);
 
     const speedMult = Number(document.getElementById('setting-difficulty').value) || 1;
@@ -157,10 +232,10 @@ function gameLoop(now) {
           updateLivesHUD();
 
           if (player.lives <= 0) {
-            isRunning = false;
-            alertStatusEl.textContent = 'GAME OVER! (Press R to Restart)';
+            alertStatusEl.textContent = 'GAME OVER!';
             alertMeterFillEl.style.width = '100%';
             alertMeterFillEl.style.backgroundColor = '#ef4444';
+            showStatusOverlay('gameover', 'You were caught by the forest guards.');
           } else {
             // Respawn player and reset guards to patrol
             player.respawn(map.spawn.x, map.spawn.y);
@@ -258,7 +333,8 @@ function gameLoop(now) {
       allTreasures &&
       Math.hypot(player.x - map.extraction.x, player.y - map.extraction.y) < player.radius + map.extraction.radius
     ) {
-      objectiveStatusEl.textContent = 'MISSION COMPLETE! (Press R to Replay)';
+      objectiveStatusEl.textContent = 'MISSION COMPLETE!';
+      showStatusOverlay('victory', `Cleared ${map.levelName} with ${formatTime(timeRemaining)} left!`);
     }
 
     renderer.render(map, player, guards, decoys);
