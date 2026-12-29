@@ -263,24 +263,31 @@ export class Renderer {
       }
     }
 
-    // 2e. Distinct Starting Point Marker (START pad)
+    // 2e. Distinct Entry Point Marker (ENTRY pad & arrow)
     ctx.save();
     ctx.translate(map.spawn.x, map.spawn.y);
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
     ctx.beginPath();
-    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.arc(0, 0, 23, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
     ctx.lineWidth = 2;
     ctx.setLineDash([5, 4]);
     ctx.beginPath();
-    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.arc(0, 0, 23, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.moveTo(10, 0);
+    ctx.lineTo(2, -5);
+    ctx.lineTo(2, 5);
+    ctx.closePath();
+    ctx.fill();
     ctx.fillStyle = '#bae6fd';
     ctx.font = 'bold 9px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('START', 0, 32);
+    ctx.fillText('ENTRY', 0, 33);
     ctx.restore();
 
     // 3. Visible & Functional Exit Door
@@ -616,11 +623,11 @@ export class Renderer {
 
   drawHumanGuard(ctx, g, levelId, idx) {
     const uniforms = [
-      { jacket: '#3f6212', trim: '#bef264', hat: '#5c4033', skin: '#f1c27d', pants: '#1f2937' }, // Forest Ranger
-      { jacket: '#1e3a8a', trim: '#93c5fd', hat: '#0f172a', skin: '#e0ac69', pants: '#1e293b' }, // River Watchman
-      { jacket: '#991b1b', trim: '#fca5a5', hat: '#450a0a', skin: '#c68642', pants: '#27272a' }, // Mercenary
-      { jacket: '#334155', trim: '#cbd5e1', hat: '#0f172a', skin: '#f1c27d', pants: '#0f172a' }, // Outpost Trooper
-      { jacket: '#4c1d95', trim: '#facc15', hat: '#1e1b4b', skin: '#e0ac69', pants: '#0f172a' }, // Sanctum Elite
+      { jacket: '#4d6b3c', sleeve: '#3c542e', trim: '#d9f99d', hair: '#3b2416', hat: '#5c4033', skin: '#f0c49a', pants: '#27272a', boots: '#18181b' }, // Forest Ranger
+      { jacket: '#23426e', sleeve: '#1b3356', trim: '#93c5fd', hair: '#1c1917', hat: '#0f172a', skin: '#dda978', pants: '#1e293b', boots: '#0f172a' }, // River Watchman
+      { jacket: '#7f2424', sleeve: '#611919', trim: '#fca5a5', hair: '#2c1810', hat: '#450a0a', skin: '#c68642', pants: '#27272a', boots: '#141414' }, // Mercenary
+      { jacket: '#3d4a5a', sleeve: '#2c3643', trim: '#cbd5e1', hair: '#4a3520', hat: '#1e293b', skin: '#f1c69c', pants: '#1f2937', boots: '#09090b' }, // Outpost Trooper
+      { jacket: '#472a73', sleeve: '#351f57', trim: '#fde047', hair: '#111827', hat: '#1e1b4b', skin: '#e0ad7a', pants: '#18181b', boots: '#09090b' }, // Sanctum Elite
     ];
     const u = uniforms[(levelId - 1 + idx) % uniforms.length];
     const isAlert = g.state === GUARD_STATE.ALERT;
@@ -630,58 +637,110 @@ export class Renderer {
     ctx.save();
     ctx.translate(g.x, g.y);
 
-    // Ground shadow
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+    // Soft elliptical ground shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
     ctx.beginPath();
-    ctx.arc(3, 4, g.radius, 0, Math.PI * 2);
+    ctx.ellipse(2, 4, g.radius * 0.95, g.radius * 1.1, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.rotate(g.angle);
 
-    // Boots / Legs
+    // Legs & Boots (natural stride)
     ctx.fillStyle = u.pants;
     ctx.beginPath();
-    ctx.arc(swing, -6.5, 4, 0, Math.PI * 2);
-    ctx.arc(-swing, 6.5, 4, 0, Math.PI * 2);
+    ctx.ellipse(swing * 0.85, -6, 4.5, 3.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(-swing * 0.85, 6, 4.5, 3.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = u.boots;
+    ctx.beginPath();
+    ctx.arc(swing + 1.5, -6, 2.7, 0, Math.PI * 2);
+    ctx.arc(-swing + 1.5, 6, 2.7, 0, Math.PI * 2);
     ctx.fill();
 
-    // Arms & Hands (right hand holds glowing lantern/flashlight)
+    // Left arm & sleeve + hand
+    ctx.fillStyle = u.sleeve;
+    ctx.beginPath();
+    ctx.ellipse(-swing * 0.55 + 1.5, -11.5, 5.2, 3.1, -0.15, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = u.skin;
     ctx.beginPath();
-    ctx.arc(-swing * 0.7 + 3, -11.5, 3.4, 0, Math.PI * 2);
-    ctx.arc(swing * 0.4 + 6, 10.5, 3.4, 0, Math.PI * 2);
+    ctx.arc(-swing * 0.75 + 5, -11.5, 2.9, 0, Math.PI * 2);
     ctx.fill();
 
-    // Lantern / Flashlight in right hand
+    // Right arm & sleeve holding flashlight/lantern forward
+    ctx.fillStyle = u.sleeve;
+    ctx.beginPath();
+    ctx.ellipse(swing * 0.3 + 2.5, 11.2, 5.5, 3.1, 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = u.skin;
+    ctx.beginPath();
+    ctx.arc(swing * 0.35 + 6.5, 10.8, 2.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Flashlight body & glowing lens
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(swing * 0.35 + 6.5, 9.2, 6, 3.2);
     ctx.fillStyle = isAlert ? '#ef4444' : isWarn ? '#facc15' : '#fef08a';
     ctx.beginPath();
-    ctx.arc(swing * 0.4 + 10, 10.5, 3.6, 0, Math.PI * 2);
+    ctx.arc(swing * 0.35 + 13, 10.8, 2.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Uniform Shoulders / Torso Jacket
+    // Human Torso & Shoulders (tailored uniform jacket with collar & belt)
     ctx.fillStyle = isAlert ? '#b91c1c' : u.jacket;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 8.8, 12.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(-0.5, 0, 8.2, 12.2, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = isWarn ? '#facc15' : u.trim;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // Head / Cap / Helmet
+    // Shoulder epaulettes
+    ctx.fillStyle = u.trim;
+    ctx.fillRect(-2.5, -10.5, 3.2, 3.6);
+    ctx.fillRect(-2.5, 6.9, 3.2, 3.6);
+
+    // Belt detail on back
+    ctx.fillStyle = '#1c1917';
+    ctx.fillRect(-6.8, -6.5, 2.2, 13);
+
+    // Ears
     ctx.fillStyle = u.skin;
     ctx.beginPath();
-    ctx.arc(3.5, 0, 6.2, 0, Math.PI * 2);
+    ctx.arc(1.2, -6.6, 1.8, 0, Math.PI * 2);
+    ctx.arc(1.2, 6.6, 1.8, 0, Math.PI * 2);
     ctx.fill();
 
+    // Natural Human Head
+    ctx.fillStyle = u.skin;
+    ctx.beginPath();
+    ctx.arc(2.5, 0, 6.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Nose & Subtle Eyes
+    ctx.fillStyle = u.skin;
+    ctx.beginPath();
+    ctx.arc(8.6, 0, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(6.5, -2.2, 1, 0, Math.PI * 2);
+    ctx.arc(6.5, 2.2, 1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hair around back & sides
+    ctx.fillStyle = u.hair;
+    ctx.beginPath();
+    ctx.arc(0.8, 0, 6.5, Math.PI * 0.45, Math.PI * 1.55);
+    ctx.fill();
+
+    // Guard Cap / Peaked Brim
     ctx.fillStyle = u.hat;
     ctx.beginPath();
-    ctx.arc(1.2, 0, 6.4, Math.PI * 0.55, Math.PI * 1.45);
+    ctx.arc(1.6, 0, 6.1, Math.PI * 0.52, Math.PI * 1.48);
     ctx.fill();
-    ctx.fillRect(1, -6.2, 5, 12.4);
-
-    // Visor / Brim pointing forward
+    ctx.fillRect(0.6, -5.8, 4.4, 11.6);
     ctx.fillStyle = u.trim;
-    ctx.fillRect(5.2, -4.5, 2.2, 9);
+    ctx.fillRect(4.5, -4.6, 2.4, 9.2);
 
     ctx.restore();
   }
@@ -691,13 +750,13 @@ export class Renderer {
     const isHide = player.state === PLAYER_STATE.HIDE;
     const swing =
       player.state === PLAYER_STATE.RUN
-        ? Math.sin(player.animTime) * 6
+        ? Math.sin(player.animTime) * 6.5
         : player.state === PLAYER_STATE.WALK
-        ? Math.sin(player.animTime) * 4
+        ? Math.sin(player.animTime) * 4.2
         : player.state === PLAYER_STATE.CROUCH
         ? Math.sin(player.animTime) * 2
         : 0;
-    const breathe = player.state === PLAYER_STATE.IDLE ? Math.sin(player.animTime) * 0.8 : 0;
+    const breathe = player.state === PLAYER_STATE.IDLE ? Math.sin(player.animTime) * 0.7 : 0;
     const scale = isCrouch ? 0.82 : 1;
 
     ctx.save();
@@ -725,81 +784,127 @@ export class Renderer {
       ctx.stroke();
     }
 
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    // Soft shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
     ctx.beginPath();
-    ctx.arc(2, 3, player.radius * scale, 0, Math.PI * 2);
+    ctx.ellipse(2, 3, player.radius * scale, player.radius * 1.1 * scale, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.rotate(player.angle);
     ctx.scale(scale, scale);
 
-    // Feet / Legs
+    // Legs & Boots
     ctx.fillStyle = '#1e293b';
     ctx.beginPath();
-    ctx.arc(swing, -6, 3.5, 0, Math.PI * 2);
-    ctx.arc(-swing, 6, 3.5, 0, Math.PI * 2);
+    ctx.ellipse(swing * 0.85, -5.8, 4.2, 2.9, 0, 0, Math.PI * 2);
+    ctx.ellipse(-swing * 0.85, 5.8, 4.2, 2.9, 0, 0, Math.PI * 2);
     ctx.fill();
-
-    // Arms / Hands
-    ctx.fillStyle = '#f1c27d';
+    ctx.fillStyle = '#0f172a';
     ctx.beginPath();
-    ctx.arc(-swing * 0.8 + 2, -10, 3.2, 0, Math.PI * 2);
-    ctx.arc(swing * 0.8 + 2, 10, 3.2, 0, Math.PI * 2);
+    ctx.arc(swing + 1.4, -5.8, 2.4, 0, Math.PI * 2);
+    ctx.arc(-swing + 1.4, 5.8, 2.4, 0, Math.PI * 2);
     ctx.fill();
 
     const outfitColors = {
-      default: [CONFIG.COLORS.PLAYER_CLOAK, CONFIG.COLORS.PLAYER],
-      crimson: ['#991b1b', '#ef4444'],
-      emerald: ['#065f46', '#10b981'],
-      royal: ['#581c87', '#facc15'],
+      default: ['#1e6091', '#38bdf8', '#2c1e14'],
+      crimson: ['#991b1b', '#ef4444', '#1c1917'],
+      emerald: ['#065f46', '#10b981', '#271a12'],
+      royal: ['#581c87', '#facc15', '#111827'],
     };
-    const [cloakCol, hoodCol] = outfitColors[this.customization?.outfit] || outfitColors.default;
+    const [cloakCol, hoodCol, hairCol] = outfitColors[this.customization?.outfit] || outfitColors.default;
+
+    // Sleeves & Natural Human Hands
+    ctx.fillStyle = cloakCol;
+    ctx.beginPath();
+    ctx.ellipse(-swing * 0.5 + 1.5, -10.8, 4.8, 2.8, -0.15, 0, Math.PI * 2);
+    ctx.ellipse(swing * 0.5 + 1.5, 10.8, 4.8, 2.8, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f1c27d';
+    ctx.beginPath();
+    ctx.arc(-swing * 0.75 + 4.8, -10.8, 2.8, 0, Math.PI * 2);
+    ctx.arc(swing * 0.75 + 4.8, 10.8, 2.8, 0, Math.PI * 2);
+    ctx.fill();
 
     if (this.customization?.accessory === 'scarf') {
       ctx.fillStyle = '#facc15';
       ctx.fillRect(-14, -3, 12, 6);
     }
 
+    // Small ranger backpack on back
+    ctx.fillStyle = '#4a3219';
+    ctx.fillRect(-10.5, -5.5, 4.5, 11);
+
+    // Human Shoulders / Torso Jacket
     ctx.fillStyle = cloakCol;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 8 + breathe * 0.3, 11 + breathe * 0.4, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, 7.8 + breathe * 0.3, 11.2 + breathe * 0.4, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = hoodCol;
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
 
-    ctx.fillStyle = hoodCol;
+    // Ears
+    ctx.fillStyle = '#f1c27d';
     ctx.beginPath();
-    ctx.arc(2, 0, 6.5, 0, Math.PI * 2);
+    ctx.arc(1.2, -6.4, 1.7, 0, Math.PI * 2);
+    ctx.arc(1.2, 6.4, 1.7, 0, Math.PI * 2);
     ctx.fill();
 
+    // Natural Human Head
+    ctx.fillStyle = '#f1c27d';
+    ctx.beginPath();
+    ctx.arc(2.4, 0, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Nose & Eyes
+    ctx.fillStyle = '#f1c27d';
+    ctx.beginPath();
+    ctx.arc(8.2, 0, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(6.2, -2.1, 1, 0, Math.PI * 2);
+    ctx.arc(6.2, 2.1, 1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Default hair / hood or equipped shop hairstyle
     if (this.customization?.hairstyle === 'spiky') {
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
       ctx.arc(0, -4, 3, 0, Math.PI * 2);
-      ctx.arc(-2, 0, 3.2, 0, Math.PI * 2);
+      ctx.arc(-2.2, 0, 3.3, 0, Math.PI * 2);
       ctx.arc(0, 4, 3, 0, Math.PI * 2);
       ctx.fill();
     } else if (this.customization?.hairstyle === 'ponytail') {
       ctx.fillStyle = '#78350f';
       ctx.beginPath();
-      ctx.ellipse(-7, 0, 5, 2.5, 0, 0, Math.PI * 2);
+      ctx.arc(0.5, 0, 6.2, Math.PI * 0.45, Math.PI * 1.55);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(-7, 0, 5.2, 2.6, 0, 0, Math.PI * 2);
       ctx.fill();
     } else if (this.customization?.hairstyle === 'crown') {
+      ctx.fillStyle = hairCol;
+      ctx.beginPath();
+      ctx.arc(0.5, 0, 6.2, Math.PI * 0.45, Math.PI * 1.55);
+      ctx.fill();
       ctx.fillStyle = '#facc15';
-      ctx.fillRect(0, -5, 4, 10);
+      ctx.fillRect(0.2, -5.2, 3.8, 10.4);
+    } else {
+      ctx.fillStyle = hairCol;
+      ctx.beginPath();
+      ctx.arc(0.4, 0, 6.3, Math.PI * 0.42, Math.PI * 1.58);
+      ctx.fill();
     }
-
-    ctx.fillStyle = '#f1c27d';
-    ctx.beginPath();
-    ctx.arc(6, 0, 2.6, 0, Math.PI * 2);
-    ctx.fill();
 
     if (this.customization?.accessory === 'mask') {
       ctx.fillStyle = '#0f172a';
-      ctx.fillRect(5.5, -2.5, 2.5, 5);
+      ctx.fillRect(5.2, -2.8, 2.8, 5.6);
     } else if (this.customization?.accessory === 'goggles') {
       ctx.fillStyle = '#38bdf8';
       ctx.beginPath();
-      ctx.arc(6.5, -2, 1.5, 0, Math.PI * 2);
-      ctx.arc(6.5, 2, 1.5, 0, Math.PI * 2);
+      ctx.arc(6.4, -2.1, 1.6, 0, Math.PI * 2);
+      ctx.arc(6.4, 2.1, 1.6, 0, Math.PI * 2);
       ctx.fill();
     }
 
