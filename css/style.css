@@ -159,12 +159,18 @@ body {
   width: 960px;
   display: flex;
   justify-content: space-between;
-  padding: 10px 16px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
   background-color: #151b26;
   border: 1px solid #263042;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
+}
+
+#lives-display {
+  letter-spacing: 2px;
 }
 
 #game-canvas {

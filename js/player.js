@@ -17,13 +17,29 @@ export class Player {
     this.angle = 0;
     this.radius = CONFIG.PLAYER_RADIUS;
     this.decoys = 3;
+    this.lives = 3;
+    this.maxLives = 3;
+    this.invulnerableTimer = 0;
     this.hasObjective = false;
     this.state = PLAYER_STATE.IDLE;
     this.animTime = 0;
     this.isHiding = false;
   }
 
+  respawn(x, y) {
+    this.x = x;
+    this.y = y;
+    this.vx = 0;
+    this.vy = 0;
+    this.isHiding = false;
+    this.state = PLAYER_STATE.IDLE;
+    this.invulnerableTimer = 2.0;
+  }
+
   update(dt, keys, map) {
+    if (this.invulnerableTimer > 0) {
+      this.invulnerableTimer = Math.max(0, this.invulnerableTimer - dt);
+    }
     let dx = 0;
     let dy = 0;
     if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;

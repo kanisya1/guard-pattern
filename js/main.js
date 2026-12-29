@@ -14,6 +14,13 @@ const objectiveStatusEl = document.getElementById('objective-status');
 const alertStatusEl = document.getElementById('alert-status');
 const alertMeterFillEl = document.getElementById('alert-meter-fill');
 const decoyCountEl = document.getElementById('decoy-count');
+const livesDisplayEl = document.getElementById('lives-display');
+
+function updateLivesHUD() {
+  const full = '❤️'.repeat(Math.max(0, player.lives));
+  const empty = '🖤'.repeat(Math.max(0, player.maxLives - player.lives));
+  livesDisplayEl.textContent = full + empty;
+}
 
 let isRunning = false;
 let currentLevel = 1;
@@ -40,7 +47,9 @@ function startGame(level = 1) {
       ? 'Training: Move (WASD), Hide in Bush (C), Collect Relic!'
       : `${map.levelName}: Collect Forest Relic`;
   alertStatusEl.textContent = 'UNDETECTED';
+  alertMeterFillEl.style.width = '0%';
   decoyCountEl.textContent = player.decoys;
+  updateLivesHUD();
 
   menuOverlay.classList.add('hidden');
   gameContainer.classList.remove('hidden');
@@ -74,6 +83,7 @@ document.getElementById('btn-instructions').addEventListener('click', () => show
 document.getElementById('btn-settings').addEventListener('click', () => showPanel('settings-screen'));
 document.getElementById('btn-credits').addEventListener('click', () => showPanel('credits-screen'));
 document.getElementById('btn-menu-ingame').addEventListener('click', returnToMenu);
+document.getElementById('btn-restart-ingame').addEventListener('click', () => startGame(currentLevel));
 
 document.querySelectorAll('.back-btn').forEach((btn) => {
   btn.addEventListener('click', () => showPanel(btn.dataset.target));
@@ -90,7 +100,7 @@ window.addEventListener('keydown', (e) => {
     returnToMenu();
   } else if (e.code === 'KeyE' && isRunning) {
     throwDecoy();
-  } else if (e.code === 'KeyR' && isRunning) {
+  } else if (e.code === 'KeyR' && !gameContainer.classList.contains('hidden')) {
     startGame(currentLevel);
   }
 });
@@ -139,9 +149,26 @@ function gameLoop(now) {
 
       if (guard.state === GUARD_STATE.ALERT) {
         highestState = GUARD_STATE.ALERT;
-        if (Math.hypot(guard.x - player.x, guard.y - player.y) < guard.radius + player.radius) {
-          isRunning = false;
-          alertStatusEl.textContent = 'CAUGHT! (Press R to Retry)';
+        if (
+          player.invulnerableTimer <= 0 &&
+          Math.hypot(guard.x - player.x, guard.y - player.y) < guard.radius + player.radius
+        ) {
+          player.lives -= 1;
+          updateLivesHUD();
+
+          if (player.lives <= 0) {
+            isRunning = false;
+            alertStatusEl.textContent = 'GAME OVER! (Press R to Restart)';
+            alertMeterFillEl.style.width = '100%';
+            alertMeterFillEl.style.backgroundColor = '#ef4444';
+          } else {
+            // Respawn player and reset guards to patrol
+            player.respawn(map.spawn.x, map.spawn.y);
+            guards = map.guardWaypoints.map((wp) => new Guard(wp));
+            decoys = [];
+            alertStatusEl.textContent = `HIT! ${player.lives} ${player.lives === 1 ? 'life' : 'lives'} left`;
+            break;
+          }
         }
       } else if (guard.state !== GUARD_STATE.PATROL && highestState !== GUARD_STATE.ALERT) {
         highestState = GUARD_STATE.SUSPICIOUS;
@@ -159,7 +186,9 @@ function gameLoop(now) {
           : '#22c55e';
 
       alertStatusEl.textContent =
-        highestState === GUARD_STATE.ALERT
+        player.invulnerableTimer > 0
+          ? `RESPAWNED (${player.lives} left)`
+          : highestState === GUARD_STATE.ALERT
           ? 'ALERT!'
           : highestState === GUARD_STATE.SUSPICIOUS
           ? 'WARNING!'

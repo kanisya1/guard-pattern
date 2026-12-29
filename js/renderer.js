@@ -308,7 +308,11 @@ export class Renderer {
 
     ctx.save();
     ctx.translate(player.x, player.y);
-    if (isHide) ctx.globalAlpha = 0.45;
+    if (player.invulnerableTimer > 0 && Math.floor(player.invulnerableTimer * 10) % 2 === 0) {
+      ctx.globalAlpha = 0.35;
+    } else if (isHide) {
+      ctx.globalAlpha = 0.45;
+    }
 
     // Ground shadow
     ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
