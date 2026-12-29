@@ -38,6 +38,69 @@ body {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
 }
 
+.wide-panel {
+  width: 680px;
+  max-width: 94vw;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.daily-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.daily-card {
+  background-color: #101812;
+  border: 1px solid #35523b;
+  border-radius: 8px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.daily-card.special {
+  grid-column: span 2;
+  border-color: #facc15;
+  background-color: #1c1f10;
+}
+
+.daily-card.claimed {
+  opacity: 0.6;
+  border-color: #22c55e;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.shop-item {
+  background-color: #101812;
+  border: 1px solid #35523b;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.shop-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  margin: 0 auto;
+  border: 2px solid #e2e8f0;
+}
+
 .game-title {
   font-size: 32px;
   letter-spacing: 2px;

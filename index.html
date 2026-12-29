@@ -15,6 +15,8 @@
       <div class="menu-buttons">
         <button id="btn-play" class="menu-btn primary">Play</button>
         <button id="btn-levels" class="menu-btn">Level Selection</button>
+        <button id="btn-daily" class="menu-btn">Daily Rewards</button>
+        <button id="btn-shop" class="menu-btn">Character Shop</button>
         <button id="btn-instructions" class="menu-btn">Instructions</button>
         <button id="btn-settings" class="menu-btn">Settings</button>
         <button id="btn-credits" class="menu-btn">Credits</button>
@@ -79,6 +81,22 @@
         <p><strong>Concept &amp; Design:</strong> Guard Pattern Studio</p>
         <p><strong>Engine:</strong> HTML5 Canvas &amp; Vanilla ES Modules</p>
       </div>
+      <button class="menu-btn back-btn" data-target="main-menu">Back</button>
+    </div>
+
+    <!-- Daily Rewards -->
+    <div id="daily-screen" class="menu-panel wide-panel hidden">
+      <h2>7-Day Daily Rewards</h2>
+      <p id="daily-status" class="game-subtitle">Claim your daily bonus!</p>
+      <div id="daily-grid" class="daily-grid"></div>
+      <button class="menu-btn back-btn" data-target="main-menu">Back</button>
+    </div>
+
+    <!-- Character Shop -->
+    <div id="shop-screen" class="menu-panel wide-panel hidden">
+      <h2>Character Shop</h2>
+      <p class="game-subtitle">Your Coins: <strong id="shop-coins">0</strong></p>
+      <div id="shop-grid" class="shop-grid"></div>
       <button class="menu-btn back-btn" data-target="main-menu">Back</button>
     </div>
   </div>

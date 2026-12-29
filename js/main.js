@@ -33,6 +33,135 @@ function awardCoinsOnce(rewardId, amount) {
 }
 
 coinCountEl.textContent = totalCoins;
+
+// --- Daily Rewards & Character Shop ---
+const DAILY_REWARDS = [
+  { day: 1, coins: 50, label: '50 Coins' },
+  { day: 2, coins: 75, label: '75 Coins' },
+  { day: 3, coins: 100, label: '100 Coins' },
+  { day: 4, coins: 125, label: '125 Coins' },
+  { day: 5, coins: 150, label: '150 Coins' },
+  { day: 6, coins: 200, label: '200 Coins' },
+  { day: 7, coins: 500, bonusOutfit: 'royal', label: 'SPECIAL: 500 Coins + Royal Outfit!' },
+];
+
+const SHOP_ITEMS = [
+  { id: 'default', type: 'outfit', name: 'Ranger Cloak', price: 0, color: '#0284c7' },
+  { id: 'crimson', type: 'outfit', name: 'Crimson Cloak', price: 100, color: '#991b1b' },
+  { id: 'emerald', type: 'outfit', name: 'Emerald Cloak', price: 150, color: '#065f46' },
+  { id: 'royal', type: 'outfit', name: 'Royal Shadow', price: 300, color: '#581c87' },
+  { id: 'none', type: 'hairstyle', name: 'Default Hood', price: 0, color: '#38bdf8' },
+  { id: 'spiky', type: 'hairstyle', name: 'Spiky Hair', price: 80, color: '#0f172a' },
+  { id: 'ponytail', type: 'hairstyle', name: 'Ponytail', price: 90, color: '#78350f' },
+  { id: 'crown', type: 'hairstyle', name: 'Gold Crown', price: 220, color: '#facc15' },
+  { id: 'none', type: 'accessory', name: 'No Accessory', price: 0, color: '#475569' },
+  { id: 'mask', type: 'accessory', name: 'Stealth Mask', price: 70, color: '#0f172a' },
+  { id: 'goggles', type: 'accessory', name: 'Night Goggles', price: 120, color: '#38bdf8' },
+  { id: 'scarf', type: 'accessory', name: 'Golden Scarf', price: 140, color: '#facc15' },
+];
+
+const dailyState = JSON.parse(localStorage.getItem('shadowProtocolDaily') || '{"claimed":0,"lastDate":""}');
+const shopState = JSON.parse(
+  localStorage.getItem('shadowProtocolShop') ||
+    '{"owned":["outfit:default","hairstyle:none","accessory:none"],"equipped":{"outfit":"default","hairstyle":"none","accessory":"none"}}'
+);
+
+function saveDaily() {
+  localStorage.setItem('shadowProtocolDaily', JSON.stringify(dailyState));
+}
+
+function saveShop() {
+  localStorage.setItem('shadowProtocolShop', JSON.stringify(shopState));
+}
+
+function renderDailyRewards() {
+  const grid = document.getElementById('daily-grid');
+  const status = document.getElementById('daily-status');
+  const today = new Date().toISOString().slice(0, 10);
+  const canClaimToday = dailyState.claimed < 7 && dailyState.lastDate !== today;
+
+  status.textContent =
+    dailyState.claimed >= 7
+      ? 'All 7 daily rewards claimed!'
+      : canClaimToday
+      ? `Day ${dailyState.claimed + 1} reward ready to claim!`
+      : 'Come back tomorrow for your next reward!';
+
+  grid.innerHTML = '';
+  DAILY_REWARDS.forEach((r) => {
+    const isClaimed = r.day <= dailyState.claimed;
+    const isNext = r.day === dailyState.claimed + 1 && canClaimToday;
+    const card = document.createElement('div');
+    card.className = `daily-card${r.day === 7 ? ' special' : ''}${isClaimed ? ' claimed' : ''}`;
+    card.innerHTML = `<strong>Day ${r.day}</strong><span>${r.label}</span>`;
+    const btn = document.createElement('button');
+    btn.className = `hud-btn${isNext ? ' primary' : ''}`;
+    btn.textContent = isClaimed ? 'Claimed' : isNext ? 'Claim' : 'Locked';
+    btn.disabled = !isNext;
+    if (isNext) {
+      btn.addEventListener('click', () => {
+        dailyState.claimed = r.day;
+        dailyState.lastDate = today;
+        awardCoinsOnce(`daily-day-${r.day}`, r.coins);
+        if (r.bonusOutfit && !shopState.owned.includes(`outfit:${r.bonusOutfit}`)) {
+          shopState.owned.push(`outfit:${r.bonusOutfit}`);
+          saveShop();
+        }
+        saveDaily();
+        renderDailyRewards();
+      });
+    }
+    card.appendChild(btn);
+    grid.appendChild(card);
+  });
+}
+
+function renderShop() {
+  document.getElementById('shop-coins').textContent = totalCoins;
+  const grid = document.getElementById('shop-grid');
+  grid.innerHTML = '';
+
+  SHOP_ITEMS.forEach((item) => {
+    const key = `${item.type}:${item.id}`;
+    const owned = shopState.owned.includes(key);
+    const equipped = shopState.equipped[item.type] === item.id;
+
+    const card = document.createElement('div');
+    card.className = 'shop-item';
+    card.innerHTML = `<div class="shop-swatch" style="background:${item.color}"></div>
+      <strong>${item.name}</strong>
+      <span style="color:#94a3b8;text-transform:capitalize">${item.type}</span>`;
+
+    const btn = document.createElement('button');
+    btn.className = 'hud-btn';
+    if (equipped) {
+      btn.textContent = 'Equipped';
+      btn.disabled = true;
+    } else if (owned) {
+      btn.textContent = 'Equip';
+      btn.addEventListener('click', () => {
+        shopState.equipped[item.type] = item.id;
+        saveShop();
+        renderShop();
+      });
+    } else {
+      btn.textContent = `Buy (${item.price})`;
+      btn.disabled = totalCoins < item.price;
+      btn.addEventListener('click', () => {
+        if (totalCoins < item.price) return;
+        totalCoins -= item.price;
+        localStorage.setItem('shadowProtocolCoins', String(totalCoins));
+        coinCountEl.textContent = totalCoins;
+        shopState.owned.push(key);
+        shopState.equipped[item.type] = item.id;
+        saveShop();
+        renderShop();
+      });
+    }
+    card.appendChild(btn);
+    grid.appendChild(card);
+  });
+}
 const statusOverlay = document.getElementById('status-overlay');
 const statusTitleEl = document.getElementById('status-title');
 const statusMessageEl = document.getElementById('status-message');
@@ -155,6 +284,14 @@ function returnToMenu() {
 // Menu button bindings
 document.getElementById('btn-play').addEventListener('click', () => startGame(currentLevel));
 document.getElementById('btn-levels').addEventListener('click', () => showPanel('levels-screen'));
+document.getElementById('btn-daily').addEventListener('click', () => {
+  renderDailyRewards();
+  showPanel('daily-screen');
+});
+document.getElementById('btn-shop').addEventListener('click', () => {
+  renderShop();
+  showPanel('shop-screen');
+});
 document.getElementById('btn-instructions').addEventListener('click', () => showPanel('instructions-screen'));
 document.getElementById('btn-settings').addEventListener('click', () => showPanel('settings-screen'));
 document.getElementById('btn-credits').addEventListener('click', () => showPanel('credits-screen'));
@@ -375,7 +512,7 @@ function gameLoop(now) {
       );
     }
 
-    renderer.render(map, player, guards, decoys);
+    renderer.render(map, player, guards, decoys, shopState.equipped);
   }
 
   requestAnimationFrame(gameLoop);

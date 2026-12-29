@@ -8,8 +8,9 @@ export class Renderer {
     this.time = 0;
   }
 
-  render(map, player, guards, decoys = []) {
+  render(map, player, guards, decoys = [], customization = {}) {
     this.time += 0.016;
+    this.customization = customization;
     const ctx = this.ctx;
 
     // 1. Forest Floor Background
@@ -355,23 +356,67 @@ export class Renderer {
     ctx.arc(swing * 0.8 + 2, 10, 3.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Shoulders / Cloak
-    ctx.fillStyle = CONFIG.COLORS.PLAYER_CLOAK;
+    // Shoulders / Cloak (Outfit color)
+    const outfitColors = {
+      default: [CONFIG.COLORS.PLAYER_CLOAK, CONFIG.COLORS.PLAYER],
+      crimson: ['#991b1b', '#ef4444'],
+      emerald: ['#065f46', '#10b981'],
+      royal: ['#581c87', '#facc15'],
+    };
+    const [cloakCol, hoodCol] = outfitColors[this.customization?.outfit] || outfitColors.default;
+
+    // Accessory: Scarf
+    if (this.customization?.accessory === 'scarf') {
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-14, -3, 12, 6);
+    }
+
+    ctx.fillStyle = cloakCol;
     ctx.beginPath();
     ctx.ellipse(0, 0, 8 + breathe * 0.3, 11 + breathe * 0.4, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Human Head / Hood
-    ctx.fillStyle = CONFIG.COLORS.PLAYER;
+    ctx.fillStyle = hoodCol;
     ctx.beginPath();
     ctx.arc(2, 0, 6.5, 0, Math.PI * 2);
     ctx.fill();
+
+    // Hairstyles
+    if (this.customization?.hairstyle === 'spiky') {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(0, -4, 3, 0, Math.PI * 2);
+      ctx.arc(-2, 0, 3.2, 0, Math.PI * 2);
+      ctx.arc(0, 4, 3, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (this.customization?.hairstyle === 'ponytail') {
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath();
+      ctx.ellipse(-7, 0, 5, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (this.customization?.hairstyle === 'crown') {
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(0, -5, 4, 10);
+    }
 
     // Face / Visor direction
     ctx.fillStyle = '#f1c27d';
     ctx.beginPath();
     ctx.arc(6, 0, 2.6, 0, Math.PI * 2);
     ctx.fill();
+
+    // Accessories: Mask / Goggles
+    if (this.customization?.accessory === 'mask') {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(5.5, -2.5, 2.5, 5);
+    } else if (this.customization?.accessory === 'goggles') {
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(6.5, -2, 1.5, 0, Math.PI * 2);
+      ctx.arc(6.5, 2, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.restore();
 
