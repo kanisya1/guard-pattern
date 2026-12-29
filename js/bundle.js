@@ -477,7 +477,7 @@ const LEVELS = {
     name: 'Forest Training',
     spawn: { x: 80, y: 520 },
     objective: { x: 845, y: 125 },
-    extraction: { x: 80, y: 520 },
+    extraction: { x: 780, y: 500 },
     rivers: [{ x: 440, y: 0, w: 65, h: 600 }],
     bridges: [{ x: 430, y: 270, w: 85, h: 60 }],
     walls: [
@@ -513,7 +513,7 @@ const LEVELS = {
     name: 'River Crossing',
     spawn: { x: 80, y: 520 },
     objective: { x: 860, y: 100 },
-    extraction: { x: 80, y: 520 },
+    extraction: { x: 890, y: 520 },
     rivers: [{ x: 0, y: 280, w: 960, h: 60 }],
     bridges: [
       { x: 220, y: 270, w: 65, h: 80 },
@@ -558,7 +558,7 @@ const LEVELS = {
     name: 'Lost Treasure',
     spawn: { x: 70, y: 300 },
     objective: { x: 880, y: 300 },
-    extraction: { x: 70, y: 300 },
+    extraction: { x: 870, y: 440 },
     rivers: [
       { x: 280, y: 0, w: 55, h: 600 },
       { x: 620, y: 0, w: 55, h: 600 },
@@ -619,7 +619,7 @@ const LEVELS = {
     name: 'Locked Outpost',
     spawn: { x: 80, y: 520 },
     objective: { x: 860, y: 90 },
-    extraction: { x: 80, y: 520 },
+    extraction: { x: 880, y: 295 },
     rivers: [{ x: 0, y: 360, w: 960, h: 55 }],
     bridges: [
       { x: 160, y: 350, w: 65, h: 75 },
@@ -668,7 +668,7 @@ const LEVELS = {
     name: 'Final Stealth Mission',
     spawn: { x: 80, y: 300 },
     objective: { x: 870, y: 300 },
-    extraction: { x: 80, y: 300 },
+    extraction: { x: 875, y: 440 },
     rivers: [
       { x: 240, y: 0, w: 50, h: 600 },
       { x: 480, y: 0, w: 50, h: 600 },
@@ -1091,6 +1091,26 @@ class Renderer {
         ctx.restore();
       }
     }
+
+    // 2e. Distinct Starting Point Marker (START pad)
+    ctx.save();
+    ctx.translate(map.spawn.x, map.spawn.y);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = 'bold 9px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('START', 0, 32);
+    ctx.restore();
 
     // 3. Visible & Functional Exit Door
     const allTreasuresDone = map.collectibles.every((c) => c.collected);
